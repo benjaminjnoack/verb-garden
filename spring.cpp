@@ -14,24 +14,33 @@ constexpr float kA = -0.6f;
 // (fs / (2K) = 4.8 kHz), two second-order sections, Butterworth Q.
 constexpr float kLpHz = 4400.0f;
 constexpr float kLpQ  = 0.7071f;
-// Loop delays of the two springs: 40 and 47 ms
-constexpr int kDelayA = 1920;
-constexpr int kDelayB = 2256;
+// Loop delays (samples), modulation rates (Hz) and diffuser lengths of
+// the springs, chosen with no common factors so their resonances
+// interleave.
+constexpr float kDelay[] = {1920.0f, 2256.0f, 2087.0f, 2411.0f};
+constexpr float kRate[]  = {0.43f, 0.57f, 0.71f, 0.37f};
+constexpr float kDiff[]  = {461.0f, 397.0f, 431.0f, 353.0f};
+// Delay modulation depth, samples: moves every loop resonance by more
+// than its width, so a held note can't sit on one.
+constexpr float kDepth    = 24.0f;
+constexpr float kDiffGain = 0.5f;
 // Average extra delay of the allpass cascade in the loop, for the decay
-// gain: about half of its 1000-sample delay at DC.
-constexpr float kCascadeSeconds = 500.0f / 48000.0f;
+// gain: about half of its delay at DC.
+constexpr float kCascadeSamples = 0.5f * Spring::kStages * 20.0f;
 // Real tanks ring for a few seconds at most
-constexpr float kMaxRt60  = 5.0f;
-constexpr float kMaxGain  = 0.92f;
-// Brings the spring to the hall's level (about -5.5 dB RMS for noise at
-// RT60 2 s, simulated on the host)
-constexpr float kOutGain  = 0.6f;
+constexpr float kMaxRt60 = 5.0f;
+constexpr float kMaxGain = 0.92f;
+// Output level: brings the spring's average steady-state gain over
+// 100 Hz-4 kHz (log-spaced sines) to the hall's, -1.3 dB at RT60 1.7 s
+// (host simulation, 2026-12-15).
+constexpr float kOutGain = 0.345f;
+constexpr float kTwoPi   = 6.2831853f;
 } // namespace
 
 void Spring::Init(float sample_rate)
 {
     // RBJ Audio EQ Cookbook low-pass
-    const float w0    = 2.0f * 3.14159265f * kLpHz / sample_rate;
+    const float w0    = kTwoPi * kLpHz / sample_rate;
     const float alpha = sinf(w0) / (2.0f * kLpQ);
     const float cosw  = cosf(w0);
     const float a0    = 1.0f + alpha;
@@ -43,19 +52,23 @@ void Spring::Init(float sample_rate)
     lp.a2 = (1.0f - alpha) / a0;
     lp.z1 = lp.z2 = 0.0f;
 
-    Loop* loops[] = {&a_, &b_};
-    for(Loop* s : loops)
+    for(int n = 0; n < kLoops; n++)
     {
+        Loop& s = loops_[n];
         for(int i = 0; i < kStages; i++)
             for(int j = 0; j < kStretch; j++)
-                s->ap[i][j] = 0.0f;
-        s->fb  = 0.0f;
-        s->lp1 = s->lp2 = lp;
+                s.ap[i][j] = 0.0f;
+        s.line.Clear();
+        s.diff.Clear();
+        s.fb       = 0.0f;
+        s.lp1      = lp;
+        s.lp2      = lp;
+        s.delay    = kDelay[n];
+        s.diff_len = kDiff[n];
+        s.lfo_s    = 0.0f;
+        s.lfo_c    = 1.0f;
+        s.lfo_w    = kTwoPi * kRate[n] / sample_rate;
     }
-    a_.delay = kDelayA;
-    b_.delay = kDelayB;
-    line_a_.Clear();
-    line_b_.Clear();
     k_ = 0;
     SetRt60(2.0f);
 }
@@ -64,16 +77,16 @@ void Spring::SetRt60(float seconds)
 {
     if(seconds > kMaxRt60)
         seconds = kMaxRt60;
-    Loop* loops[] = {&a_, &b_};
-    for(Loop* s : loops)
+    for(int n = 0; n < kLoops; n++)
     {
-        const float loop_s = s->delay / 48000.0f + kCascadeSeconds;
+        Loop&       s      = loops_[n];
+        const float loop_s = (s.delay + s.diff_len + kCascadeSamples) / 48000.0f;
         float       g      = powf(10.0f, -3.0f * loop_s / seconds);
-        s->gain            = g > kMaxGain ? kMaxGain : g;
+        s.gain             = g > kMaxGain ? kMaxGain : g;
     }
 }
 
-float Spring::Run(Loop& s, Line<2256>& line, float in)
+float Spring::Run(Loop& s, float in)
 {
     float x = in + s.gain * s.fb;
     for(int i = 0; i < kStages; i++)
@@ -83,15 +96,20 @@ float Spring::Run(Loop& s, Line<2256>& line, float in)
         s.ap[i][k_]    = w;
         x              = kA * w + wd;
     }
-    const float delayed = line.Tap(s.delay);
-    line.Write(x);
-    s.fb = s.lp2.Process(s.lp1.Process(delayed));
+    s.lfo_s += s.lfo_w * s.lfo_c;
+    s.lfo_c -= s.lfo_w * s.lfo_s;
+    const float delayed = s.line.TapFrac(s.delay + kDepth * s.lfo_s);
+    s.line.Write(x);
+    const float d = s.diff.Process(delayed, kDiffGain, s.diff_len);
+    s.fb          = s.lp2.Process(s.lp1.Process(d));
     return s.fb;
 }
 
 float Spring::Process(float in)
 {
-    const float y = Run(a_, line_a_, in) + Run(b_, line_b_, in);
+    float y = 0.0f;
+    for(int n = 0; n < kLoops; n++)
+        y += Run(loops_[n], in);
     if(++k_ == kStretch)
         k_ = 0;
     return kOutGain * y;

@@ -112,8 +112,9 @@ float Plate::Process(float in)
                     - r_ap2_.line().Tap(kTap3) + r_d2_.Tap(kTap4)
                     - l_d1_.Tap(kTap5) - l_ap2_.line().Tap(kTap6)
                     - l_d2_.Tap(kTap7);
-    // 0.6 in the paper; 0.33 brings the plate to the hall's level (about
-    // -5.5 dB RMS for noise at RT60 2 s, simulated on the host)
-    return 0.33f * y;
+    // 0.6 in the paper; 0.42 brings the plate's average steady-state gain
+    // over 100 Hz-4 kHz to the hall's, -1.3 dB at RT60 1.7 s (host
+    // simulation, 2026-12-15).
+    return 0.42f * y;
 }
 } // namespace verb

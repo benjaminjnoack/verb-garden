@@ -2,10 +2,11 @@
 // J. Parker and J. S. Abel, "Parametric Spring Reverberation Effect",
 // J. Audio Eng. Soc. 58(7/8), 2010. Each "spring" is a feedback loop of
 // a cascade of stretched first-order allpasses (the descending chirp
-// heard in a spring tank), a delay and a low-pass at the top of the
-// chirp. Two springs of different length are summed, as in a two-spring
-// tank. Assumes 48 kHz. Init() sets every member, so an instance may
-// live in a section that is not cleared at startup (DTCM).
+// heard in a spring tank), a slowly modulated delay, a diffusing allpass
+// and a low-pass at the top of the chirp. Several springs of different
+// length are summed, as in a multi-spring tank. Assumes 48 kHz.
+// Init() sets every member, so an instance may live in a section that
+// is not cleared at startup (DTCM).
 #pragma once
 #include "delay.h"
 
@@ -20,8 +21,12 @@ class Spring
 
     // Allpasses per spring and their stretch K (each is
     // (a + z^-K) / (1 + a z^-K)); the chirp spans 0 to fs / (2K).
-    static constexpr int kStages  = 50;
+    static constexpr int kStages  = 40;
     static constexpr int kStretch = 5;
+    static constexpr int kLoops   = 3;
+    // Longest loop delay plus the modulation depth and interpolation
+    static constexpr int kMaxDelay = 2600;
+    static constexpr int kDiffLen  = 470;
 
   private:
     struct Biquad
@@ -38,17 +43,20 @@ class Spring
 
     struct Loop
     {
-        float  ap[kStages][kStretch]; // allpass states
-        float  fb;                    // low-pass output, fed back
-        float  gain;                  // loop gain from the RT60
-        int    delay;                 // loop delay in samples
-        Biquad lp1, lp2;
+        float              ap[kStages][kStretch]; // allpass states
+        Line<kMaxDelay>    line;                  // loop delay
+        Allpass<kDiffLen>  diff;                  // diffusion in the loop
+        float              fb;                    // fed back
+        float              gain;                  // loop gain from RT60
+        float              delay;                 // centre delay, samples
+        float              diff_len;              // diffuser delay used
+        float              lfo_s, lfo_c, lfo_w;   // delay modulation
+        Biquad             lp1, lp2;
     };
 
-    float Run(Loop& s, Line<2256>& line, float in);
+    float Run(Loop& s, float in);
 
-    Loop       a_, b_;
-    Line<2256> line_a_, line_b_;
-    int        k_; // shared position in the stretched allpasses
+    Loop loops_[kLoops];
+    int  k_; // shared position in the stretched allpasses
 };
 } // namespace verb
