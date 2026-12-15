@@ -146,3 +146,10 @@ newer flowerbox: `flowerbox/tools/update.sh`.
   [plate](bench/2026-12-15-1750-j3-plate-wet-sweep-150mv.png),
   [spring](bench/2026-12-15-1750-j3-spring-wet-sweep-150mv.png)
   ([manifest](bench/MANIFEST.md)). Not yet played by ear.
+- 2026-12-15 18:40, pre-delay behind SW5 (a368240, FLASH 112348 B):
+  flashed over ROM DFU, RESET (user). Over J7: `id` reports
+  `verb-garden a368240`; `help` lists `set pre off|on`; `get` shows
+  `pre=off` after reset in both the effective and physical parts;
+  `set pre on|off` works and a bad value gets `err`. CPU 43.0% average,
+  46.6% peak. Not yet checked: a physical SW5 press, and the pre-delay
+  time itself (not measured).
