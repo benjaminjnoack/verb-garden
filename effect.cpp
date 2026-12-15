@@ -1,47 +1,208 @@
-// The pedal's effect: a clean passthrough to start from. Replace it with
-// the pedal's DSP (flowerbox/docs/daisysp.md lists DaisySP modules and how
-// to adapt the DaisySP demos to mono guitar). The interface is
-// flowerbox/core/effect.h; nothing here may block.
+// verb-garden: a mono reverb with three types on SW1: hall, plate and
+// spring. The interface is flowerbox/core/effect.h. Its controls follow
+// daisy-driver's: VR1 + SW4 level trim, VR2 mix, VR4 tight, VR6 tone,
+// LED2 showing SW1's position in the same colours.
+//
+// Signal chain:
+//   guitar -> tight -> pre-delay -> hall | plate | spring -> tone
+//   -> mix with dry -> trim
+// All three reverbs run all the time on the same input; SW1 chooses which
+// one is heard, with a 20 ms crossfade, so switching type keeps the tail
+// of what was just played and doesn't click.
+//
+//   hall:   DaisySP's ReverbSc (LGPL), an 8-line feedback delay network.
+//   plate:  Dattorro's figure-of-eight tank (plate.cpp).
+//   spring: a dispersive allpass model (spring.cpp).
+//
+// Tight (ATone) and tone (Tone) are DaisySP's first-order filters (LGPL),
+// with daisy-driver's ranges.
 #include "effect.h"
+#include "daisysp.h"
+#include "pedal_devkit.h"
+#include "plate.h"
+#include "spring.h"
+#include <cmath>
+
+using namespace daisysp;
 
 namespace effect
 {
-// Rename to what each knob does, e.g. "drive", "tone". Keep them short,
-// lower case, no spaces: they are remote-control parameter names.
 const char* const kKnobNames[kNumKnobs]
-    = {"vr1", "vr2", "vr3", "vr4", "vr5", "vr6"};
+    = {"level", "mix", "decay", "tight", "predelay", "tone"};
 
-// Settings beyond the knobs and SW3 (core/effect.h): SW1, the tactile
-// buttons, the footswitches, or remote-only test switches. None here. For
-// example, a mid-frequency switch on SW1 and a level-matching test switch:
-//
-//   const char* const kMidf[]  = {"750", "1160", "1800", nullptr};
-//   const char* const kOnOff[] = {"off", "on", nullptr};
-//   const Setting     kSettings[] = {
-//       {"midf", Source::kSw1, kMidf, 1},     // Params::setting[0]
-//       {"match", Source::kRemote, kOnOff, 1}, // Params::setting[1]
-//       {},
-//   };
-const Setting kSettings[] = {{}};
+enum Knob
+{
+    KNOB_LEVEL,    // VR1, pot[0]
+    KNOB_MIX,      // VR2, pot[1]
+    KNOB_DECAY,    // VR3, pot[2]
+    KNOB_TIGHT,    // VR4, pot[3]
+    KNOB_PREDELAY, // VR5, pot[4]
+    KNOB_TONE,     // VR6, pot[5]
+};
+
+// Settings (flowerbox/core/effect.h), in Params::setting order:
+//   type: SW1, reverb type. Index 0 (hall) at libDaisy's POS_LEFT (D7 low),
+//         1 (plate) centre, 2 (spring) POS_RIGHT (D8 low), as core maps
+//         them (flowerbox/core/effect.h, Source::kSw1). Which lever
+//         direction that is has not been recorded yet.
+//   trim: SW4, whether VR1 (level trim) is used, as on daisy-driver. Off
+//         after reset: the trim is 0 dB and VR1 does nothing. Each press of
+//         SW4 toggles it; when on, VR1 sets the trim from where it stands,
+//         so set VR1 near noon (0 dB) before pressing.
+enum SettingIndex
+{
+    SET_TYPE,
+    SET_TRIM,
+};
+const char* const kTypeNames[] = {"hall", "plate", "spring", nullptr};
+const char* const kOnOff[]     = {"off", "on", nullptr};
+const Setting     kSettings[]  = {
+    {"type", Source::kSw1, kTypeNames, 1},
+    {"trim", Source::kSw4, kOnOff, 0},
+    {},
+};
+
+namespace
+{
+constexpr int kNumTypes = 3;
+
+// Pre-delay: 0 to 150 ms. DaisySP's DelayLine reads the sample just
+// written at delay 1 (Source/Utility/delayline.h:70-93), so 1 + samples.
+constexpr float kMaxPredelayMs = 150.0f;
+DelayLine<float, 7210> predelay;
+float                  predelay_target  = 1.0f; // samples, from VR5
+float                  predelay_samples = 1.0f; // smoothed, per sample
+// Per-sample slew of the pre-delay time, so turning VR5 glides instead
+// of clicking (time constant about 20 ms)
+constexpr float kPredelaySlew = 0.001f;
+
+// The hall's ReverbSc holds 386 KB of delay lines (DaisySP-LGPL
+// Source/Effects/reverbsc.h:13, :67), too much beside the plate in the
+// 512 KB SRAM, so it lives in the SDRAM (libDaisy src/dev/sdram.h:81;
+// flowerbox/docs/seed3.md "Memory"). SDRAM is not cleared at startup;
+// ReverbSc::Init clears the delay lines it uses (reverbsc.cpp:135-137).
+ReverbSc DSY_SDRAM_BSS hall;
+// The plate's lines, about 145 KB, go in the SRAM (.bss).
+verb::Plate plate;
+// The spring's 18 KB in the DTCM (libDaisy src/daisy_core.h:31), which is
+// not cleared at startup either; Spring::Init sets every member.
+verb::Spring DTCM_MEM_SECTION spring;
+
+// ReverbSc's eight delays average 3018 samples at 48 kHz (1933-4127,
+// reverbsc.cpp kReverbParams), and its junction is lossless, so each
+// pass through a line multiplies the tail by the feedback.
+constexpr float kHallLoopSeconds = 3018.0f / 48000.0f;
+// Damping inside the hall, fixed; VR6 is the user's tone control.
+constexpr float kHallLpHz = 10000.0f;
+
+// Type crossfade: each type's gain moves towards 1 (selected) or 0 at
+// this rate per sample: 20 ms at 48 kHz.
+constexpr float kTypeFadeStep        = 1.0f / 960.0f;
+int             type                 = 1;
+float           type_gain[kNumTypes] = {0.0f, 1.0f, 0.0f};
+
+float trim     = 1.0f; // output trim (VR1)
+float dry_gain = 1.0f; // equal-power mix (VR2)
+float wet_gain = 0.0f;
+ATone tight;           // high-pass into the reverbs
+Tone  tone;            // low-pass on the wet signal
+
+// Knob 0..1 -> frequency on a logarithmic scale from lo to hi Hz
+float KnobToFreq(float knob, float lo, float hi)
+{
+    return lo * powf(hi / lo, knob);
+}
+} // namespace
 
 void Init(float sample_rate)
 {
-    (void)sample_rate;
+    predelay.Init();
+    hall.Init(sample_rate);
+    hall.SetLpFreq(kHallLpHz);
+    plate.Init(sample_rate);
+    spring.Init(sample_rate);
+    tight.Init(sample_rate);
+    tone.Init(sample_rate);
 }
 
 void SetParams(const Params& p)
 {
-    (void)p; // knobs are read and reported, but not used yet
+    const float* k = p.knob;
+
+    // VR1: knob 0..1 -> -12..+12 dB -> linear gain, only while SW4 has
+    // turned the trim on; otherwise 0 dB whatever VR1 reads.
+    if(p.setting[SET_TRIM] == 1)
+    {
+        const float trim_db = (k[KNOB_LEVEL] - 0.5f) * 24.0f;
+        trim                = powf(10.0f, trim_db / 20.0f);
+    }
+    else
+        trim = 1.0f;
+
+    // VR2: mix, equal-power. The reverb tail is not in phase with the dry
+    // signal, so a linear crossfade (daisy-driver's) would dip in the
+    // middle. Computed here rather than with CrossFade's CPOW curve, which
+    // calls sinf twice per sample (Source/Dynamics/crossfade.cpp).
+    const float mix_angle = k[KNOB_MIX] * HALFPI_F;
+    dry_gain              = cosf(mix_angle);
+    wet_gain              = sinf(mix_angle);
+
+    // VR3: decay, RT60 0.3 to 10 s on a log scale. Each type turns the
+    // RT60 into its own loop gain.
+    const float rt60 = 0.3f * powf(10.0f / 0.3f, k[KNOB_DECAY]);
+    const float fb   = powf(10.0f, -3.0f * kHallLoopSeconds / rt60);
+    hall.SetFeedback(fb > 0.98f ? 0.98f : fb);
+    plate.SetRt60(rt60);
+    spring.SetRt60(rt60);
+
+    // VR4: tight. Fully down = full bass (20 Hz), fully clockwise = 800 Hz.
+    // ATone::SetFreq takes a non-const reference (DaisySP-LGPL
+    // Source/Filters/atone.h:38), hence the variable.
+    float tight_hz = KnobToFreq(k[KNOB_TIGHT], 20.0f, 800.0f);
+    tight.SetFreq(tight_hz);
+
+    // VR5: pre-delay, 0 to 150 ms, linear
+    predelay_target = 1.0f + k[KNOB_PREDELAY] * kMaxPredelayMs * 48.0f;
+
+    // VR6: tone. Fully down = dark (800 Hz), fully clockwise = bright (12 kHz).
+    tone.SetFreq(KnobToFreq(k[KNOB_TONE], 800.0f, 12000.0f));
+
+    type = p.setting[SET_TYPE];
 }
 
 float Process(float in)
 {
-    return in;
+    float pre = tight.Process(in); // ATone takes a reference
+    predelay_samples += (predelay_target - predelay_samples) * kPredelaySlew;
+    predelay.Write(pre);
+    const float x = predelay.Read(predelay_samples);
+
+    float hall_l, hall_r;
+    hall.Process(x, x, &hall_l, &hall_r); // mono: the left output only
+    const float out[kNumTypes] = {hall_l, plate.Process(x), spring.Process(x)};
+
+    float wet = 0.0f;
+    for(int i = 0; i < kNumTypes; i++)
+    {
+        float& g = type_gain[i];
+        if(i == type)
+            g = g + kTypeFadeStep > 1.0f ? 1.0f : g + kTypeFadeStep;
+        else
+            g = g - kTypeFadeStep < 0.0f ? 0.0f : g - kTypeFadeStep;
+        wet += g * out[i];
+    }
+    wet = tone.Process(wet);
+
+    return (dry_gain * in + wet_gain * wet) * trim;
 }
 
-// Optional: LED2 and other indicators, from the main loop. Uncomment and
-// include "pedal_devkit.h" to use it.
-// void UpdateUi(daisy::pedal_devkit::Hardware& hw, const Params& p, bool on)
-// {
-// }
+// LED2 shows the reverb type picked with SW1, in daisy-driver's colours
+// for the same positions: blue hall, green plate, red spring.
+void UpdateUi(daisy::pedal_devkit::Hardware& hw, const Params& p, bool on)
+{
+    (void)on;
+    const int t = p.setting[SET_TYPE];
+    hw.led2.Set(t == 2, t == 1, t == 0); // red, green, blue
+    hw.led2.Update();
+}
 } // namespace effect

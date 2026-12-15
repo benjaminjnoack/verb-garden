@@ -3,14 +3,13 @@
 # reports.
 TARGET = verb-garden
 
-# Uncomment if the effect uses a module from DaisySP's LGPL part (Balance,
-# ATone, Tone, ReverbSc, Allpass, Comb, ...): flowerbox/docs/daisysp.md
-# "LGPL modules".
-# USE_DAISYSP_LGPL = 1
+# ReverbSc (hall), ATone (tight) and Tone are in DaisySP's LGPL part:
+# flowerbox/docs/daisysp.md "LGPL modules".
+USE_DAISYSP_LGPL = 1
 
 # More source files of the pedal's own, besides effect.cpp. Their names must
 # differ from flowerbox core's (main, remote_commands, remote_serial,
 # version).
-# CPP_SOURCES += dsp.cpp
+CPP_SOURCES += plate.cpp spring.cpp
 
 include flowerbox/pedal.mk
