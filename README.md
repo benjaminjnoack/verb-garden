@@ -89,3 +89,10 @@ newer flowerbox: `flowerbox/tools/update.sh`.
 ## Status
 
 - 2026-12-15: started from flowerbox a466565 (passthrough).
+- 2026-12-15: hall (ReverbSc in SDRAM), plate (Dattorro) and spring
+  (dispersive allpass loops) on SW1, with daisy-driver's trim, mix, tight
+  and tone, plus decay and pre-delay (4c58d75). Builds; FLASH 111968 B
+  (85%). Decay times and output levels checked only in a host simulation
+  (commit messages d7e2f76, 36456d0, 4c58d75). Not yet flashed: the first
+  use of the kit's SDRAM, and the CPU cost of running all three types
+  (`cpu`) is not known.
