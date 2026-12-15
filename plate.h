@@ -1,0 +1,46 @@
+// Plate reverb: Jon Dattorro's figure-of-eight tank ("Effect Design,
+// Part 1: Reverberator and Other Filters", J. Audio Eng. Soc. 45(9),
+// 1997, Fig. 1 and Table 1). Written for verb-garden; mono in, the left
+// output taps out. The paper's delays are for 29761 Hz and are scaled to
+// 48 kHz here: the buffer sizes below assume a 48 kHz sample rate.
+#pragma once
+#include "delay.h"
+
+namespace verb
+{
+class Plate
+{
+  public:
+    void  Init(float sample_rate);
+    // RT60 in seconds: sets the tank's decay gain.
+    void  SetRt60(float seconds);
+    float Process(float in);
+
+  private:
+    // Input diffusers (Table 1: 142, 107, 379, 277 at 29761 Hz)
+    Allpass<229> in1_;
+    Allpass<173> in2_;
+    Allpass<611> in3_;
+    Allpass<447> in4_;
+    // Left half of the tank: modulated allpass 672, delay 4453, damping,
+    // allpass 1800, delay 3720. Right half: 908, 4217, damping, 2656,
+    // 3163. The modulated allpasses get room for the excursion.
+    Allpass<1114> l_ap1_;
+    Line<7182>    l_d1_;
+    Allpass<2903> l_ap2_;
+    Line<6000>    l_d2_;
+    Allpass<1494> r_ap1_;
+    Line<6801>    r_d1_;
+    Allpass<4284> r_ap2_;
+    Line<5101>    r_d2_;
+
+    float decay_  = 0.5f;
+    float damp_   = 0.0f; // one-pole low-pass coefficient in the tank
+    float l_lp_   = 0.0f;
+    float r_lp_   = 0.0f;
+    float lfo_s_  = 0.0f; // quadrature LFO for the modulated allpasses
+    float lfo_c_  = 1.0f;
+    float lfo_w_  = 0.0f;
+    float excursion_ = 0.0f;
+};
+} // namespace verb

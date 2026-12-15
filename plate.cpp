@@ -1,0 +1,119 @@
+// Dattorro plate (plate.h). Figure and constants from J. Dattorro,
+// "Effect Design, Part 1", JAES 45(9), 1997: Fig. 1, Table 1.
+#include "plate.h"
+#include <cmath>
+
+namespace verb
+{
+namespace
+{
+// Paper rate -> 48 kHz: 48000 / 29761
+constexpr float kScale = 48000.0f / 29761.0f;
+
+// Table 1 coefficients
+constexpr float kInDiff1    = 0.75f;
+constexpr float kInDiff2    = 0.625f;
+constexpr float kDecayDiff1 = 0.70f; // tank allpass 1, sign reversed (Fig. 1)
+constexpr float kDecayDiff2 = 0.50f;
+
+// Modulated allpass delays and their excursion: 672 and 908 samples,
+// excursion 16 samples, at 29761 Hz; LFO about 1 Hz.
+constexpr float kLAp1   = 1084.0f;
+constexpr float kRAp1   = 1464.0f;
+constexpr float kExcur  = 16.0f * kScale;
+constexpr float kLfoHz  = 1.0f;
+
+// Tank damping: one-pole low-pass at this corner. The paper's 0.0005 is
+// almost no damping; a gentle roll-off keeps the tail from sounding
+// metallic. VR6 (tone) still shapes the whole wet signal afterwards.
+constexpr float kDampHz = 8000.0f;
+
+// Loop length of the tank: 672 + 4453 + 1800 + 3720 + 908 + 4217 + 2656
+// + 3163 = 21589 samples at 29761 Hz. The decay gain is applied four
+// times per round trip (Fig. 1).
+constexpr float kLoopSeconds = 21589.0f / 29761.0f;
+
+// Output taps for the left output (Table 2 of the paper, "yL"), scaled
+constexpr int kTap1 = 429;  // +266 in the right delay 4217
+constexpr int kTap2 = 4797; // +2974 in the right delay 4217
+constexpr int kTap3 = 3085; // -1913 in the right allpass 2656
+constexpr int kTap4 = 3219; // +1996 in the right delay 3163
+constexpr int kTap5 = 3210; // -1990 in the left delay 4453
+constexpr int kTap6 = 302;  // -187 in the left allpass 1800
+constexpr int kTap7 = 1719; // -1066 in the left delay 3720
+} // namespace
+
+void Plate::Init(float sample_rate)
+{
+    in1_.Clear();
+    in2_.Clear();
+    in3_.Clear();
+    in4_.Clear();
+    l_ap1_.Clear();
+    l_d1_.Clear();
+    l_ap2_.Clear();
+    l_d2_.Clear();
+    r_ap1_.Clear();
+    r_d1_.Clear();
+    r_ap2_.Clear();
+    r_d2_.Clear();
+    l_lp_ = r_lp_ = 0.0f;
+    lfo_s_        = 0.0f;
+    lfo_c_        = 1.0f;
+    lfo_w_        = 2.0f * 3.14159265f * kLfoHz / sample_rate;
+    excursion_    = kExcur;
+    damp_         = expf(-2.0f * 3.14159265f * kDampHz / sample_rate);
+    SetRt60(2.0f);
+}
+
+void Plate::SetRt60(float seconds)
+{
+    // decay^(4 * T / loop) = 10^-3
+    float g = powf(10.0f, -3.0f * kLoopSeconds / (4.0f * seconds));
+    decay_  = g > 0.97f ? 0.97f : g;
+}
+
+float Plate::Process(float in)
+{
+    // Quadrature LFO ("magic circle", stable for small w)
+    lfo_s_ += lfo_w_ * lfo_c_;
+    lfo_c_ -= lfo_w_ * lfo_s_;
+
+    float x = in1_.Process(in, kInDiff1);
+    x       = in2_.Process(x, kInDiff1);
+    x       = in3_.Process(x, kInDiff2);
+    x       = in4_.Process(x, kInDiff2);
+
+    // Ends of the two halves, from earlier samples
+    const float l_end = l_d2_.Tap(6000);
+    const float r_end = r_d2_.Tap(5101);
+
+    // Left half
+    float l = l_ap1_.Process(x + decay_ * r_end,
+                             -kDecayDiff1,
+                             kLAp1 + excursion_ * lfo_s_);
+    float l_out = l_d1_.Tap(7182);
+    l_d1_.Write(l);
+    l_lp_ = l_out + damp_ * (l_lp_ - l_out);
+    l     = l_ap2_.Process(decay_ * l_lp_, kDecayDiff2);
+    l_d2_.Write(l);
+
+    // Right half
+    float r = r_ap1_.Process(x + decay_ * l_end,
+                             -kDecayDiff1,
+                             kRAp1 + excursion_ * lfo_c_);
+    float r_out = r_d1_.Tap(6801);
+    r_d1_.Write(r);
+    r_lp_ = r_out + damp_ * (r_lp_ - r_out);
+    r     = r_ap2_.Process(decay_ * r_lp_, kDecayDiff2);
+    r_d2_.Write(r);
+
+    const float y = r_d1_.Tap(kTap1) + r_d1_.Tap(kTap2)
+                    - r_ap2_.line().Tap(kTap3) + r_d2_.Tap(kTap4)
+                    - l_d1_.Tap(kTap5) - l_ap2_.line().Tap(kTap6)
+                    - l_d2_.Tap(kTap7);
+    // 0.6 in the paper; 0.33 brings the plate to the hall's level (about
+    // -5.5 dB RMS for noise at RT60 2 s, simulated on the host)
+    return 0.33f * y;
+}
+} // namespace verb
