@@ -29,7 +29,8 @@ tail and doesn't click.
 | Knob 2 (VR2) | Mix: fully down = dry, fully clockwise = reverb only. Equal-power (the tail isn't in phase with the dry signal, so daisy-driver's linear mix would dip in the middle) |
 | Knob 3 (VR3) | Decay: RT60 0.3 s to 10 s, log scale. The spring stops at about 2.5 s and the hall at about 6 s (simulated) |
 | Knob 4 (VR4) | Tight: high-pass into the reverb, 20 Hz (full bass) to 800 Hz. As daisy-driver |
-| Knob 5 (VR5) | Pre-delay: 0 to 150 ms, glides when turned |
+| Knob 5 (VR5) | Pre-delay: 0 to 150 ms, glides when turned. Only while pre-delay is on (SW5); otherwise none |
+| Button SW5 | Pre-delay on/off: off after reset (no pre-delay, VR5 ignored); each press toggles. Glides either way, so no click |
 | Knob 6 (VR6) | Tone: low-pass on the reverb, 800 Hz (dark) to 12 kHz (bright). As daisy-driver |
 | Toggle SW1 (3-position) | Type: hall / plate (centre) / spring |
 | Toggle SW3 | Effect on (lever away from the USB-C ports) / bypass. Bypass cuts the tail |
@@ -57,6 +58,7 @@ Over USB serial on the kit's J7, SW2 on remote
 | `set fx on\|off` | Effect on / bypass (SW3's job in local mode) |
 | `set type hall\|plate\|spring` | Reverb type (SW1's job in local mode) |
 | `set trim on\|off` | Trim on (VR1 / `level` applies) or off (SW4's job in local mode) |
+| `set pre on\|off` | Pre-delay on (VR5 / `predelay` applies) or off (SW5's job in local mode) |
 
 ```sh
 .venv/bin/python flowerbox/tools/bench/pedal_remote.py get
@@ -78,7 +80,7 @@ newer flowerbox: `flowerbox/tools/update.sh`.
 
 | Path | What |
 |------|------|
-| `effect.cpp` | Knob names, the `type` and `trim` settings, the chain, LED2 in `UpdateUi` |
+| `effect.cpp` | Knob names, the `type`, `trim` and `pre` settings, the chain, LED2 in `UpdateUi` |
 | `plate.cpp`, `plate.h` | Dattorro plate |
 | `spring.cpp`, `spring.h` | Spring model |
 | `delay.h` | Delay line and allpass used by both |

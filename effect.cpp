@@ -49,16 +49,22 @@ enum Knob
 //         after reset: the trim is 0 dB and VR1 does nothing. Each press of
 //         SW4 toggles it; when on, VR1 sets the trim from where it stands,
 //         so set VR1 near noon (0 dB) before pressing.
+//   pre:  SW5, whether VR5 (pre-delay) is used, in the same way. Off after
+//         reset: no pre-delay and VR5 does nothing. Each press of SW5
+//         toggles it; switching it either way glides (kPredelaySlew), so
+//         it doesn't click.
 enum SettingIndex
 {
     SET_TYPE,
     SET_TRIM,
+    SET_PRE,
 };
 const char* const kTypeNames[] = {"hall", "plate", "spring", nullptr};
 const char* const kOnOff[]     = {"off", "on", nullptr};
 const Setting     kSettings[]  = {
     {"type", Source::kSw1, kTypeNames, 1},
     {"trim", Source::kSw4, kOnOff, 0},
+    {"pre", Source::kSw5, kOnOff, 0},
     {},
 };
 
@@ -161,8 +167,12 @@ void SetParams(const Params& p)
     float tight_hz = KnobToFreq(k[KNOB_TIGHT], 20.0f, 800.0f);
     tight.SetFreq(tight_hz);
 
-    // VR5: pre-delay, 0 to 150 ms, linear
-    predelay_target = 1.0f + k[KNOB_PREDELAY] * kMaxPredelayMs * 48.0f;
+    // VR5: pre-delay, 0 to 150 ms, linear, only while SW5 has turned it
+    // on; otherwise none whatever VR5 reads.
+    if(p.setting[SET_PRE] == 1)
+        predelay_target = 1.0f + k[KNOB_PREDELAY] * kMaxPredelayMs * 48.0f;
+    else
+        predelay_target = 1.0f;
 
     // VR6: tone. Fully down = dark (800 Hz), fully clockwise = bright (12 kHz).
     tone.SetFreq(KnobToFreq(k[KNOB_TONE], 800.0f, 12000.0f));
