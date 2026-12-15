@@ -1,3 +1,5 @@
+<p align="center"><img src="images/verb-garden.svg" alt="Three smiling planters of overgrown herbs in a cosy garden corner: blue-flowered rosemary, green basil and red thyme" width="100%"></p>
+
 # verb-garden
 
 A mono guitar reverb for the Daisy Seed3 in the Seed3 Pedal dev kit, with
@@ -84,6 +86,7 @@ newer flowerbox: `flowerbox/tools/update.sh`.
 | `Makefile` | `TARGET`, the LGPL flag, the extra sources; includes `flowerbox/pedal.mk` |
 | `flowerbox/` | flowerbox, pinned |
 | `bench/` | This pedal's captures and `MANIFEST.md` |
+| `images/` | The README banner, `verb-garden.svg`, and the script that draws it (`python3 images/verb_garden_banner.py images/verb-garden.svg`) |
 
 ## Status
 
