@@ -43,8 +43,9 @@ enum Knob
 // Settings (flowerbox/core/effect.h), in Params::setting order:
 //   type: SW1, reverb type. Index 0 (hall) at libDaisy's POS_LEFT (D7 low),
 //         1 (plate) centre, 2 (spring) POS_RIGHT (D8 low), as core maps
-//         them (flowerbox/core/effect.h, Source::kSw1). Which lever
-//         direction that is has not been recorded yet.
+//         them (flowerbox/core/effect.h, Source::kSw1): hall with the
+//         lever towards the USB-C ports, spring away from them
+//         (flowerbox/docs/pedal-kit.md "Controls in firmware").
 //   trim: SW4, whether VR1 (level trim) is used, as on daisy-driver. Off
 //         after reset: the trim is 0 dB and VR1 does nothing. Each press of
 //         SW4 toggles it; when on, VR1 sets the trim from where it stands,

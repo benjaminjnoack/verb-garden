@@ -32,15 +32,12 @@ tail and doesn't click.
 | Knob 5 (VR5) | Pre-delay: 0 to 150 ms, glides when turned. Only while pre-delay is on (SW5); otherwise none |
 | Button SW5 | Pre-delay on/off: off after reset (no pre-delay, VR5 ignored); each press toggles. Glides either way, so no click |
 | Knob 6 (VR6) | Tone: low-pass on the reverb, 800 Hz (dark) to 12 kHz (bright). As daisy-driver |
-| Toggle SW1 (3-position) | Type: hall / plate (centre) / spring |
+| Toggle SW1 (3-position) | Type: hall (lever towards the USB-C ports) / plate (centre) / spring (away from them) |
 | Toggle SW3 | Effect on (lever away from the USB-C ports) / bypass. Bypass cuts the tail |
 | Toggle SW2 | Local (lever away from the USB-C ports) / remote (towards them) |
 | LED1 (red) | Lit while the effect is on |
 | LED2 (RGB) | Type: blue hall, green plate, red spring (daisy-driver's colours for the same SW1 positions) |
 | Seed3 user LED (on the module) | Remote-control traffic |
-
-SW1: hall is libDaisy's `POS_LEFT` and spring `POS_RIGHT`; which lever
-direction that is hasn't been recorded yet.
 
 Connections: guitar into IN LEFT (J2); OUT LEFT (J3) and OUT RIGHT (J5)
 carry the same signal. 9 V centre-negative supply on the barrel jack.
@@ -153,3 +150,7 @@ newer flowerbox: `flowerbox/tools/update.sh`.
   `set pre on|off` works and a bad value gets `err`. CPU 43.0% average,
   46.6% peak. Not yet checked: a physical SW5 press, and the pre-delay
   time itself (not measured).
+- 2026-12-15 (user): SW1 lever towards the USB-C ports gives LED2 blue
+  (hall), centre green (plate), away from them red (spring), on a368240.
+  So libDaisy's `POS_LEFT` is the lever towards the USB-C ports; recorded
+  in flowerbox a3e6e7c.
