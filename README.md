@@ -1,27 +1,62 @@
 # verb-garden
 
-A Daisy Seed3 Pedal dev kit effect on flowerbox, started from flowerbox
-a466565 on 2026-12-15. What it does: (to be written).
+A mono guitar reverb for the Daisy Seed3 in the Seed3 Pedal dev kit, with
+three types on SW1: **hall**, **plate** and **spring**. Its controls follow
+[daisy-driver](https://github.com/benjaminjnoack/daisy-driver)'s: the same
+trim, mix, tight and tone, and LED2 shows SW1's position in the same
+colours. Started from flowerbox a466565 on 2026-12-15.
+
+Chain: tight → pre-delay → hall | plate | spring → tone → mix with dry →
+trim. All three reverbs run all the time on the same input and SW1 picks
+which one is heard, with a 20 ms crossfade, so switching type keeps the
+tail and doesn't click.
+
+| Type | What it is | Where its memory is |
+|------|------------|---------------------|
+| Hall | DaisySP's `ReverbSc` (LGPL), an 8-line feedback delay network | SDRAM (386 KB) |
+| Plate | Dattorro's figure-of-eight plate (J. Dattorro, "Effect Design, Part 1", JAES 45(9), 1997), `plate.cpp` | SRAM (145 KB) |
+| Spring | A simplified dispersive model after Välimäki, Parker and Abel, "Parametric Spring Reverberation Effect", JAES 58(7/8), 2010: two loops of 50 stretched allpasses, a delay and a 4.4 kHz low-pass, `spring.cpp` | DTCM (18 KB) |
+
+`ReverbSc`, `ATone` and `Tone` are in DaisySP's LGPL part
+(`USE_DAISYSP_LGPL = 1`).
 
 ## Controls
 
 | Control | Function |
 |---------|----------|
-| Knobs VR1-VR6 | (to be designed; remote names in `effect.cpp`) |
-| Toggle SW3 | Effect on (lever away from the USB-C ports) / bypass |
+| Knob 1 (VR1) | Level trim while the effect is on: -12 dB to +12 dB. Only while the trim is on (SW4); otherwise 0 dB. As daisy-driver |
+| Button SW4 | Trim on/off: off after reset (0 dB, VR1 ignored); each press toggles. Set VR1 near noon before turning it on |
+| Knob 2 (VR2) | Mix: fully down = dry, fully clockwise = reverb only. Equal-power (the tail isn't in phase with the dry signal, so daisy-driver's linear mix would dip in the middle) |
+| Knob 3 (VR3) | Decay: RT60 0.3 s to 10 s, log scale. The spring stops at about 2.5 s and the hall at about 6 s (simulated) |
+| Knob 4 (VR4) | Tight: high-pass into the reverb, 20 Hz (full bass) to 800 Hz. As daisy-driver |
+| Knob 5 (VR5) | Pre-delay: 0 to 150 ms, glides when turned |
+| Knob 6 (VR6) | Tone: low-pass on the reverb, 800 Hz (dark) to 12 kHz (bright). As daisy-driver |
+| Toggle SW1 (3-position) | Type: hall / plate (centre) / spring |
+| Toggle SW3 | Effect on (lever away from the USB-C ports) / bypass. Bypass cuts the tail |
 | Toggle SW2 | Local (lever away from the USB-C ports) / remote (towards them) |
 | LED1 (red) | Lit while the effect is on |
+| LED2 (RGB) | Type: blue hall, green plate, red spring (daisy-driver's colours for the same SW1 positions) |
 | Seed3 user LED (on the module) | Remote-control traffic |
 
-Connections: guitar into IN LEFT (J2); OUT LEFT (J3) and OUT RIGHT (J5).
-9 V centre-negative supply on the barrel jack. Seed3's own USB-C for
-flashing only.
+SW1: hall is libDaisy's `POS_LEFT` and spring `POS_RIGHT`; which lever
+direction that is hasn't been recorded yet.
+
+Connections: guitar into IN LEFT (J2); OUT LEFT (J3) and OUT RIGHT (J5)
+carry the same signal. 9 V centre-negative supply on the barrel jack.
+Seed3's own USB-C for flashing only.
 
 ## Remote control
 
-Over USB serial on the kit's J7, SW2 on remote. Commands: `id`, `mode`,
-`get`, `set <knob> <0..1>`, `set fx on|off`, `stream <hz>`, `help`
+Over USB serial on the kit's J7, SW2 on remote
 ([flowerbox/docs/remote-control.md](flowerbox/docs/remote-control.md)).
+
+| Command | Effect |
+|---------|--------|
+| `id`, `mode`, `get`, `stream <hz>`, `cpu`, `help` | As in flowerbox |
+| `set <knob> <0..1>` | `level`, `mix`, `decay`, `tight`, `predelay` or `tone` |
+| `set fx on\|off` | Effect on / bypass (SW3's job in local mode) |
+| `set type hall\|plate\|spring` | Reverb type (SW1's job in local mode) |
+| `set trim on\|off` | Trim on (VR1 / `level` applies) or off (SW4's job in local mode) |
 
 ```sh
 .venv/bin/python flowerbox/tools/bench/pedal_remote.py get
@@ -38,6 +73,18 @@ make program-dfu           # after BOOT + RESET, on the Seed3's own USB-C; then 
 
 See [flowerbox/docs/flashing.md](flowerbox/docs/flashing.md). To move to a
 newer flowerbox: `flowerbox/tools/update.sh`.
+
+## Layout
+
+| Path | What |
+|------|------|
+| `effect.cpp` | Knob names, the `type` and `trim` settings, the chain, LED2 in `UpdateUi` |
+| `plate.cpp`, `plate.h` | Dattorro plate |
+| `spring.cpp`, `spring.h` | Spring model |
+| `delay.h` | Delay line and allpass used by both |
+| `Makefile` | `TARGET`, the LGPL flag, the extra sources; includes `flowerbox/pedal.mk` |
+| `flowerbox/` | flowerbox, pinned |
+| `bench/` | This pedal's captures and `MANIFEST.md` |
 
 ## Status
 
