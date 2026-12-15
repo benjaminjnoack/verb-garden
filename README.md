@@ -124,3 +124,23 @@ newer flowerbox: `flowerbox/tools/update.sh`.
   hall attempt at 17:30 caught the hall still ringing at 1 kHz from the
   tone captures (all types run all the time).
   Not yet played by ear; SW1's lever direction for hall not yet recorded.
+- 2026-12-15 17:49, spring retuned (aa06967, FLASH 112320 B): flashed
+  over ROM DFU, RESET (user); `id` reports `verb-garden aa06967`. **CPU**
+  43.2% average, 47.4% peak (was 37.6 / 44 with the two-loop spring).
+  Single 1 kHz tone, wet only, decay 0.5: hall -10.8, plate -6.8, spring
+  -1.4 dB. A single tone lands on a random point of a reverb's
+  response, and the hall read -3.3 dB at 17:30 with unchanged code, so
+  these say little about level; the sweeps below do.
+  [hall](bench/2026-12-15-1749-j3-hall-wet-1khz-150mv.png),
+  [plate](bench/2026-12-15-1749-j3-plate-wet-1khz-150mv.png),
+  [spring](bench/2026-12-15-1749-j3-spring-wet-1khz-150mv.png).
+- 2026-12-15 17:50, stepped-sine sweeps (30 points, 100 Hz-4 kHz,
+  150 mV, wet only, decay 0.5, tight 20 Hz, tone 12 kHz). Power average
+  / maximum / median gain: hall -1.8 / +3.6 / -2.8 dB, plate -1.0 / +5.4
+  / -1.6, spring -1.0 / +7.3 / -4.0. The three levels now agree within
+  0.8 dB, as simulated (-1.3 each), and the spring's worst resonance is
+  +7.3 dB instead of +11.3 at one frequency.
+  [hall](bench/2026-12-15-1750-j3-hall-wet-sweep-150mv.png),
+  [plate](bench/2026-12-15-1750-j3-plate-wet-sweep-150mv.png),
+  [spring](bench/2026-12-15-1750-j3-spring-wet-sweep-150mv.png)
+  ([manifest](bench/MANIFEST.md)). Not yet played by ear.
