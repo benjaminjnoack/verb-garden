@@ -96,3 +96,31 @@ newer flowerbox: `flowerbox/tools/update.sh`.
   (commit messages d7e2f76, 36456d0, 4c58d75). Not yet flashed: the first
   use of the kit's SDRAM, and the CPU cost of running all three types
   (`cpu`) is not known.
+- 2026-12-15 17:29, first run on hardware: a425d05 (FLASH 111960 B)
+  flashed over ROM DFU (usual `Error 74`), RESET (user), SW2 on remote.
+  Over J7: `id` reports `verb-garden a425d05`; `help` lists
+  `set type hall|plate|spring` and `set trim off|on`; `set type`, `trim`,
+  `fx` and all six knobs work, and a bad type or an unknown name gets
+  `err`. **CPU** (`cpu`, all three types running, no input and with a
+  1 kHz tone): average 37.6% of the block (about 180000 cycles, of which
+  the effect about 178600), peak 43-44%. Not split per type.
+- 2026-12-15 17:30, wet only (mix=1), 1 kHz 150 mV into J2, decay 0.5,
+  tight 20 Hz, tone 12 kHz, all set over J7: hall -3.3 dB, plate
+  -3.2 dB, both THD 0.1%; **spring +11.3 dB** (566 mV peak from 150 mV):
+  a steady tone near a resonance of the spring's two feedback loops gets
+  far more gain than the noise the levels were matched with, so a hard
+  attack could clip. Needs tuning.
+  [hall](bench/2026-12-15-1730-j3-hall-wet-1khz-150mv.png),
+  [plate](bench/2026-12-15-1730-j3-plate-wet-1khz-150mv.png),
+  [spring](bench/2026-12-15-1730-j3-spring-wet-1khz-150mv.png)
+  ([manifest](bench/MANIFEST.md)).
+- 2026-12-15 17:31, **SDRAM works**: with no input and the hall's tail
+  drained, the hall wet at decay 1 reads 0.4 mV RMS at J3, against
+  0.3 mV in bypass and 0.3 mV for the plate wet; no noise from
+  uninitialised SDRAM.
+  [hall](bench/2026-12-15-1731-j3-hall-wet-silence-drained.png),
+  [bypass](bench/2026-12-15-1730-j3-bypass-silence.png),
+  [plate](bench/2026-12-15-1730-j3-plate-wet-silence.png). The first
+  hall attempt at 17:30 caught the hall still ringing at 1 kHz from the
+  tone captures (all types run all the time).
+  Not yet played by ear; SW1's lever direction for hall not yet recorded.
