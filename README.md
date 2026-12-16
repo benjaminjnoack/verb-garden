@@ -86,7 +86,7 @@ newer flowerbox: `flowerbox/tools/update.sh`.
 | `Makefile` | `TARGET`, the LGPL flag, the extra sources; includes `flowerbox/pedal.mk` |
 | `flowerbox/` | flowerbox, pinned |
 | `bench/` | This pedal's captures and `MANIFEST.md` |
-| `images/` | The README banner, `verb-garden.svg`, and the script that draws it (`python3 images/verb_garden_banner.py images/verb-garden.svg`) |
+| `images/` | The README banner, `verb-garden.svg` |
 
 ## Status
 
