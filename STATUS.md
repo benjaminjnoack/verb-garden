@@ -101,3 +101,7 @@ commit, what was tried and what happened, with links to the captures in
   Not checked: the controls by hand (SW5 never has been), a cold start, and
   playing a guitar through it. Left on the board.
   [manifest](bench/MANIFEST.md).
+- 2026-12-25, by 14:26, by hand (user): on the SRAM build above
+  (979032c), the hand checks (knobs, SW1, SW3, SW4 and, for the first time,
+  SW5) are done and it starts by itself after a power cycle. Playing a guitar
+  through this build was not reported.
