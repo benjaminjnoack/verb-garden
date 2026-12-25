@@ -22,6 +22,7 @@
 #include "plate.h"
 #include "spring.h"
 #include <cmath>
+#include <type_traits>
 
 using namespace daisysp;
 
@@ -76,22 +77,30 @@ constexpr int kNumTypes = 3;
 // Pre-delay: 0 to 150 ms. DaisySP's DelayLine reads the sample just
 // written at delay 1 (Source/Utility/delayline.h:70-93), so 1 + samples.
 constexpr float kMaxPredelayMs = 150.0f;
-DelayLine<float, 7210> predelay;
-float                  predelay_target  = 1.0f; // samples, from VR5
-float                  predelay_samples = 1.0f; // smoothed, per sample
+// 29 KB, in the SDRAM (see below); Init clears it.
+DelayLine<float, 7210> DSY_SDRAM_BSS predelay;
+float predelay_target  = 1.0f; // samples, from VR5
+float predelay_samples = 1.0f; // smoothed, per sample
 // Per-sample slew of the pre-delay time, so turning VR5 glides instead
 // of clicking (time constant about 20 ms)
 constexpr float kPredelaySlew = 0.001f;
 
-// The hall's ReverbSc holds 386 KB of delay lines (DaisySP-LGPL
-// Source/Effects/reverbsc.h:13, :67), too much beside the plate in the
-// 512 KB SRAM, so it lives in the SDRAM (libDaisy src/dev/sdram.h:81;
-// flowerbox/docs/seed3.md "Memory"). SDRAM is not cleared at startup;
-// ReverbSc::Init clears the delay lines it uses (reverbsc.cpp:135-137).
+// Where the delay lines live. The default build runs from SRAM and has
+// only the 128 KB DTCM for variables and the stack (flowerbox/docs/
+// flashing.md), so the long lines are in the SDRAM (libDaisy
+// src/dev/sdram.h:81; flowerbox/docs/seed3.md "Memory"). SDRAM is not
+// cleared at startup, and static constructors run before it works, so
+// what lives there must have none that write, and an Init that clears it.
+//
+// The hall's ReverbSc: 386 KB of delay lines (DaisySP-LGPL
+// Source/Effects/reverbsc.h:13, :67), cleared in ReverbSc::Init
+// (reverbsc.cpp:135-137).
 ReverbSc DSY_SDRAM_BSS hall;
-// The plate's lines, about 145 KB, go in the SRAM (.bss).
-verb::Plate plate;
-// The spring's 18 KB in the DTCM (libDaisy src/daisy_core.h:31), which is
+// The plate's lines, about 145 KB.
+static_assert(std::is_trivially_default_constructible<verb::Plate>::value,
+              "Plate is in SDRAM: its constructor must not write");
+verb::Plate DSY_SDRAM_BSS plate;
+// The spring's 39 KB, the busiest memory, in the DTCM (libDaisy src/daisy_core.h:31), which is
 // not cleared at startup either; Spring::Init sets every member.
 verb::Spring DTCM_MEM_SECTION spring;
 

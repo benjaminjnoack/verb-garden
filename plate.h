@@ -3,6 +3,9 @@
 // 1997, Fig. 1 and Table 1). Written for verb-garden; mono in, the left
 // output taps out. The paper's delays are for 29761 Hz and are scaled to
 // 48 kHz here: the buffer sizes below assume a 48 kHz sample rate.
+// Init() sets every member and there are no member initialisers, so an
+// instance may live in SDRAM: a constructor would write to it before
+// libDaisy has started it.
 #pragma once
 #include "delay.h"
 
@@ -34,13 +37,13 @@ class Plate
     Allpass<4284> r_ap2_;
     Line<5101>    r_d2_;
 
-    float decay_  = 0.5f;
-    float damp_   = 0.0f; // one-pole low-pass coefficient in the tank
-    float l_lp_   = 0.0f;
-    float r_lp_   = 0.0f;
-    float lfo_s_  = 0.0f; // quadrature LFO for the modulated allpasses
-    float lfo_c_  = 1.0f;
-    float lfo_w_  = 0.0f;
-    float excursion_ = 0.0f;
+    float decay_;
+    float damp_; // one-pole low-pass coefficient in the tank
+    float l_lp_;
+    float r_lp_;
+    float lfo_s_; // quadrature LFO for the modulated allpasses
+    float lfo_c_;
+    float lfo_w_;
+    float excursion_;
 };
 } // namespace verb
