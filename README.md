@@ -95,7 +95,7 @@ newer flowerbox: `flowerbox/tools/update.sh`.
 | `flowerbox/` | flowerbox, pinned |
 | `STATUS.md` | The dated log of what was tried on hardware |
 | `bench/` | This pedal's captures and `MANIFEST.md` |
-| `images/` | The README banner, `verb-garden.svg` |
+| `images/` | The README banner, `verb-garden.svg`, and a 640×360 crop of it, `verb-garden-640x360.png` |
 
 ## Status
 
