@@ -17,7 +17,7 @@ tail and doesn't click.
 |------|------------|---------------------|
 | Hall | DaisySP's `ReverbSc` (LGPL), an 8-line feedback delay network | SDRAM (386 KB) |
 | Plate | Dattorro's figure-of-eight plate (J. Dattorro, "Effect Design, Part 1", JAES 45(9), 1997), `plate.cpp` | SDRAM (145 KB) |
-| Spring | A simplified dispersive model after Välimäki, Parker and Abel, "Parametric Spring Reverberation Effect", JAES 58(7/8), 2010: two loops of 50 stretched allpasses, a delay and a 4.4 kHz low-pass, `spring.cpp` | DTCM (18 KB) |
+| Spring | A simplified dispersive model after Välimäki, Parker and Abel, "Parametric Spring Reverberation Effect", JAES 58(7/8), 2010: three loops of 40 stretched allpasses, a delay and a 4.4 kHz low-pass, `spring.cpp` | DTCM (39 KB) |
 
 `ReverbSc`, `ATone` and `Tone` are in DaisySP's LGPL part
 (`USE_DAISYSP_LGPL = 1`).
