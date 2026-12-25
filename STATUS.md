@@ -71,3 +71,33 @@ commit, what was tried and what happened, with links to the captures in
   (hall), centre green (plate), away from them red (spring), on a368240.
   So libDaisy's `POS_LEFT` is the lever towards the USB-C ports; recorded
   in flowerbox a3e6e7c.
+- 2026-12-25 14:20-14:24: **runs from SRAM under the Daisy Bootloader**
+  (v6.4 extdfu-2000ms), now flowerbox's default build. To fit the 128 KB
+  for variables and stack, the plate and pre-delay moved to SDRAM (952ca41);
+  the DSP is unchanged. 979032c (flowerbox 3220b9b): SRAM 112468 B (23% of
+  480 KB), DTCM 106024 B (81%, 25 KB left for the stack), SDRAM 570 KB.
+  Flashed over J7 without buttons; `id` reports `app=sram`. Standard setup,
+  J7 connected:
+  - **CPU** 48.9% average (all three types run whatever SW1 says), 57%
+    highest peak; 43.0% and 46.6% from internal flash with the plate in SRAM
+    (2026-12-15 18:40). Probably the SDRAM's slower access; not split by
+    cause.
+  - bypass +0.20 dB, THD 0.08% ([plot](bench/2026-12-25-1421-j3-bypass-1khz-150mv-sram.png)).
+  - Sweeps with the 2026-12-15 17:50 settings, power average gain: hall
+    -2.1 dB ([plot](bench/2026-12-25-1421-j3-hall-wet-sweep-150mv-sram.png)), plate -1.4
+    ([plot](bench/2026-12-25-1421-j3-plate-wet-sweep-150mv-sram.png)), spring -1.0
+    ([plot](bench/2026-12-25-1422-j3-spring-wet-sweep-150mv-sram.png)); then -1.8, -1.0, -1.0.
+    Single points differ by up to 19 dB from then, but a repeat minutes later
+    on this build (0.3 s settle, not saved) differed as much (up to 18.5 dB;
+    averages -1.8, -1.9, -2.7), so single points of these sweeps are not
+    comparable from run to run.
+  - No input, tails drained, wet only, decay 1, pre-delay 150 ms: 0.3-0.4 mV
+    RMS, as in bypass on 2026-12-15, so no noise from SDRAM
+    ([hall](bench/2026-12-25-1422-j3-hall-wet-silence-sram.png), [plate](bench/2026-12-25-1422-j3-plate-wet-silence-sram.png),
+    [spring](bench/2026-12-25-1423-j3-spring-wet-silence-sram.png)).
+  - **Pre-delay time**, measured for the first time, by the shift of the
+    plate's response to a 4 ms, 1 kHz burst against pre-delay off (not
+    saved): 0, 74.5 and 149.0 ms at VR5 0, 0.5 and 1 (0, 75 and 150 set).
+  Not checked: the controls by hand (SW5 never has been), a cold start, and
+  playing a guitar through it. Left on the board.
+  [manifest](bench/MANIFEST.md).

@@ -16,7 +16,7 @@ tail and doesn't click.
 | Type | What it is | Where its memory is |
 |------|------------|---------------------|
 | Hall | DaisySP's `ReverbSc` (LGPL), an 8-line feedback delay network | SDRAM (386 KB) |
-| Plate | Dattorro's figure-of-eight plate (J. Dattorro, "Effect Design, Part 1", JAES 45(9), 1997), `plate.cpp` | SRAM (145 KB) |
+| Plate | Dattorro's figure-of-eight plate (J. Dattorro, "Effect Design, Part 1", JAES 45(9), 1997), `plate.cpp` | SDRAM (145 KB) |
 | Spring | A simplified dispersive model after Välimäki, Parker and Abel, "Parametric Spring Reverberation Effect", JAES 58(7/8), 2010: two loops of 50 stretched allpasses, a delay and a 4.4 kHz low-pass, `spring.cpp` | DTCM (18 KB) |
 
 `ReverbSc`, `ATone` and `Tone` are in DaisySP's LGPL part
@@ -69,8 +69,16 @@ Over USB serial on the kit's J7, SW2 on remote
 git clone --recurse-submodules <this repository>   # or, in a clone:
 flowerbox/tools/setup.sh   # once: submodules, libDaisy + DaisySP, bench venv
 make
-make program-dfu           # after BOOT + RESET, on the Seed3's own USB-C; then RESET
+make program-dfu           # over J7, in the Daisy Bootloader (below)
 ```
+
+The pedal runs from SRAM under the Daisy Bootloader. To enter it, run
+`.venv/bin/python flowerbox/tools/bench/pedal_remote.py bootloader` (then
+wait 2 s), or press and release RESET and tap BOOT while the Seed3's USER LED
+pulses. The bootloader adds about 2 s before the pedal starts. To run from
+internal flash instead, which **replaces the Daisy Bootloader**, use
+`make APP_TYPE=BOOT_NONE` and `make APP_TYPE=BOOT_NONE program-dfu` after
+BOOT + RESET on the Seed3's own USB-C.
 
 See [flowerbox/docs/flashing.md](flowerbox/docs/flashing.md). To move to a
 newer flowerbox: `flowerbox/tools/update.sh`.
