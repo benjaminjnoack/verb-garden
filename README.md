@@ -7,13 +7,13 @@ A mono guitar reverb for the Daisy
 [Seed3 Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal), with
 three types on SW1: **hall**, **plate** and **spring**. Its controls follow
 [daisy-driver](https://github.com/benjaminjnoack/daisy-driver)'s: the same
-trim, mix, tight and tone, and LED2 shows SW1's position in the same
+level, mix, tight and tone, and LED2 shows SW1's position in the same
 colours. Started from flowerbox a466565 on 2026-12-15.
 
 Chain: tight → pre-delay → hall | plate | spring → tone → mix with dry →
-trim. All three reverbs run all the time on the same input and SW1 picks
-which one is heard, with a 20 ms crossfade, so switching type keeps the
-tail and doesn't click.
+level → limiter. All three reverbs run all the time on the same input and
+SW1 picks which one is heard, with a 20 ms crossfade, so switching type
+keeps the tail and doesn't click.
 
 | Type | What it is | Where its memory is |
 |------|------------|---------------------|
@@ -28,8 +28,7 @@ tail and doesn't click.
 
 | Control | Function |
 |---------|----------|
-| Knob 1 (VR1) | Level trim while the effect is on: -12 dB to +12 dB. Only while the trim is on (SW4); otherwise 0 dB. As daisy-driver |
-| Button SW4 | Trim on/off: off after reset (0 dB, VR1 ignored); each press toggles. Set VR1 near noon before turning it on |
+| Knob 1 (VR1) | Level while the effect is on, dry and reverb together: silent fully down, 0 dB at noon, +12 dB fully up. The output is clean up to 1.0 V peak and limited to 1.5 V. It works as soon as the pedal starts. As daisy-driver, with a higher limit |
 | Knob 2 (VR2) | Mix: fully down = dry, fully clockwise = reverb only. Equal-power (the tail isn't in phase with the dry signal, so daisy-driver's linear mix would dip in the middle) |
 | Knob 3 (VR3) | Decay: RT60 0.3 s to 10 s, log scale. The spring stops at about 5 s and the plate starts at about 0.6 s (measured at 200 Hz-1 kHz; higher notes die away sooner) |
 | Knob 4 (VR4) | Tight: high-pass into the reverb, 20 Hz (full bass) to 800 Hz. As daisy-driver |
@@ -58,7 +57,6 @@ Over USB serial on the kit's J7, SW2 on remote
 | `set <knob> <0..1>` | `level`, `mix`, `decay`, `tight`, `predelay` or `tone` |
 | `set fx on\|off` | Effect on / bypass (SW3's job in local mode) |
 | `set type hall\|plate\|spring` | Reverb type (SW1's job in local mode) |
-| `set trim on\|off` | Trim on (VR1 / `level` applies) or off (SW4's job in local mode) |
 | `set pre on\|off` | Pre-delay on (VR5 / `predelay` applies) or off (SW5's job in local mode) |
 
 ```sh
@@ -88,14 +86,15 @@ newer flowerbox: `flowerbox/tools/update.sh`.
 `make test` needs the bench setup and SW2 on remote
 ([flowerbox/docs/testing.md](flowerbox/docs/testing.md)) and takes about two
 minutes. Besides the tests every pedal shares, it checks each type's
-loudness, decay times and character, the pre-delay, mix, trim, tight and
-tone, that tails survive a type change, the noise and the CPU load.
+loudness, decay times and character, the pre-delay, mix, the level knob
+and its limit, tight and tone, that tails survive a type change, the noise
+and the CPU load.
 
 ## Layout
 
 | Path | What |
 |------|------|
-| `effect.cpp` | Knob names, the `type`, `trim` and `pre` settings, the chain, LED2 in `UpdateUi` |
+| `effect.cpp` | Knob names, the `type` and `pre` settings, the chain, LED2 in `UpdateUi` |
 | `plate.cpp`, `plate.h` | Dattorro plate |
 | `spring.cpp`, `spring.h` | Spring model |
 | `delay.h` | Delay line and allpass used by both |

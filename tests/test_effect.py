@@ -172,6 +172,8 @@ def test_decay(pedal, noise, check, kind, knob):
     """RT60 at 200 Hz-1 kHz, below the damping in the loops."""
     pedal.set("type", kind)
     pedal.set("decay", knob)
+    if knob == 1.0:  # down 6.2 dB: built up this long, it can reach the limiter
+        pedal.set("level", 0.35)
     noise.play(200, 1000)
     time.sleep(0.6 + 1.9 * knob)
     want = RT60_S[kind][knob]
@@ -268,18 +270,40 @@ def test_dry(pedal, bench, check):
     check("thd_pct", on["thd"] * 100, *BYPASS_THD_PCT)
 
 
-def test_trim(pedal, bench, check):
-    """The level knob spans -12 to +12 dB, and only with the trim on."""
+def test_level_knob(pedal, bench, check):
+    """The level knob follows its square law, 0 dB at noon, and at full
+    level normal playing (0.6 V) is still below the limiter. At 0.25 the
+    tone is only 38 mV, where bypass itself reads 0.39-0.42 % THD
+    (daisy-driver, 2026-12-26), hence the wider limit."""
     pedal.set("mix", 0.0)
     pedal.set("fx", "off")
     bypass = bench.tone()["gain_db"]
     pedal.set("fx", "on")
-    for level, want in ((0.0, -12), (0.5, 0), (1.0, 12)):
+    for level, want, thd in ((0.25, -12.04, 0.6), (0.5, 0, 0.15), (1.0, 12.04, 0.15)):
         pedal.set("level", level)
-        pedal.set("trim", "off")
-        check(f"off_{level:g}_db", bench.tone()["gain_db"] - bypass, -0.1, 0.1)
-        pedal.set("trim", "on")
-        check(f"on_{level:g}_db", bench.tone()["gain_db"] - bypass, want - 0.1, want + 0.1)
+        r = bench.tone()
+        check(f"{level:g}_db", r["gain_db"] - bypass, want - 0.1, want + 0.1)
+        check(f"{level:g}_thd_pct", r["thd"] * 100, 0, thd)
+
+
+@pytest.mark.parametrize("mix", [0.0, 1.0])
+def test_level_down_is_silent(pedal, bench, check, mix):
+    pedal.set("mix", mix)
+    pedal.set("level", 0.0)
+    check("rms_v", bench.tone()["rms_ac"], 0, 0.002)
+
+
+def test_level_is_limited(pedal, bench, check):
+    """A 1.3 V input with the level full up: the limiter flattens the output
+    at 1.5 V (1.53 at J3 with the leads' +0.2 dB), so its rms can't pass
+    that. The peak can: the codec's filter overshoots sharp edges, on
+    daisy-driver to 0.84 V from a 0.6 V limit (2026-12-26). Dry only, as a
+    steady tone's level in the reverb is not predictable."""
+    pedal.set("mix", 0.0)
+    pedal.set("level", 1.0)
+    r = bench.tone(amp=1.3)
+    check("peak_v", max(abs(r["pk_pos"]), abs(r["pk_neg"])), 1.0, 2.3)
+    check("rms_v", r["rms_ac"], 0.7, 1.57)
 
 
 # ----------------------------------------------------------- noise and load

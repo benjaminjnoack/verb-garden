@@ -10,13 +10,13 @@ All three run all the time on the same input, and the toggle crossfades between 
 - **Plate:** Jon Dattorro's figure-of-eight plate, from "Effect Design, Part 1" (JAES, 1997).
 - **Spring:** a simplified version of the model in "Parametric Spring Reverberation Effect" by Välimäki, Parker and Abel (JAES, 2010). Three loops of stretched allpass filters spread each note out in time to give the spring's chirp.
 
-The signal path is: tight → pre-delay → reverb → tone → mix with dry → level trim.
+The signal path is: tight → pre-delay → reverb → tone → mix with dry → level → limiter.
 
 ## Controls
 
 | Control | What it does |
 |---------|--------------|
-| Knob 1 | Level trim, -12 to +12 dB, when switched on with SW4 |
+| Knob 1 | Level: silent fully down, same level as the dry guitar at noon, +12 dB fully up |
 | Knob 2 | Mix, from dry to reverb only |
 | Knob 3 | Decay, 0.3 to 10 s |
 | Knob 4 | Tight: cuts bass going into the reverb, 20 to 800 Hz |
@@ -25,12 +25,15 @@ The signal path is: tight → pre-delay → reverb → tone → mix with dry →
 | SW1 | Type: hall (lever towards the USB-C ports), plate (centre), spring (away from them) |
 | SW2 | Local control (lever away from the USB-C ports) or remote control over USB (towards them) |
 | SW3 | Effect on (lever away from the USB-C ports) or bypass |
-| SW4 | Level trim on/off |
 | SW5 | Pre-delay on/off |
 | LED1 | Lit while the effect is on |
 | LED2 | Type: blue for hall, green for plate, red for spring |
 
-Trim and pre-delay are off at power-up, so knobs 1 and 5 do nothing until you press SW4 or SW5. Set knob 1 near noon before turning the trim on, to avoid a jump in level.
+The level knob works as soon as the pedal starts. Pre-delay is off at power-up, so knob 5 does nothing until you press SW5.
+
+The limiter leaves the output alone up to 1 V peak and holds it to about 1.5 V. Loud playing into a long decay can reach it: turn the level down if you hear it.
+
+**Keep the amp off while powering, restarting or flashing the pedal:** flashing daisy-driver, which shares this pedal's base, was measured to send short bursts near full scale to the output, and powering up may do the same.
 
 The decay range depends on the type: the plate's shortest is about 0.6 s and the spring's longest is about 5 s. Bypass cuts the tail.
 
@@ -74,7 +77,7 @@ The repository includes the bench tests behind these numbers and a dated log of 
 
 ## Built on flowerbox
 
-verb-garden is built on [flowerbox](https://github.com/benjaminjnoack/flowerbox), a shared base for Seed3 pedal programs that handles the hardware, audio and remote control. The effect itself is a few small C++ files. Its tight, tone and trim controls and its LED colours follow [daisy-driver](https://github.com/benjaminjnoack/daisy-driver), another pedal on the same base.
+verb-garden is built on [flowerbox](https://github.com/benjaminjnoack/flowerbox), a shared base for Seed3 pedal programs that handles the hardware, audio and remote control. The effect itself is a few small C++ files. Its level, tight and tone controls and its LED colours follow [daisy-driver](https://github.com/benjaminjnoack/daisy-driver), another pedal on the same base.
 
 ## License
 

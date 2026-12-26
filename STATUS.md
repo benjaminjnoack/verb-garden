@@ -138,3 +138,18 @@ commit, what was tried and what happened, with links to the captures in
   [manifest](bench/MANIFEST.md).
 - 2026-12-25: moved to flowerbox 77d63be (a25f6df), which changes only
   documentation and one comment in `core/`. Builds; not flashed.
+- 2026-12-26: **VR1 is the level; the trim on SW4 is removed**, as on
+  daisy-driver (its c99536a) and oshibana (its 1529b15). Silent fully down,
+  0 dB at noon, +12 dB fully up, always active, so also as soon as the pedal
+  starts. SW4 does nothing and `set trim` is gone. New limiter with
+  oshibana's values: straight up to 1.0 V peak at J3, never above 1.5 V.
+  Builds: SRAM 112532 B (23%), DTCM 106024 B (81%). **Simulated only, not
+  flashed or measured** (`effect.cpp` on the computer, scripts not kept):
+  - 972 combinations of type, settings, signal and level, up to a full-scale
+    input: level at noon gives exactly the old output wherever that is below
+    1.0 V; never above 1.500 V; zero with the level fully down. The old one,
+    trim off, reached 5.83 V, beyond the converter's full scale (2.94 V).
+  - **Loud, steady input into a long decay reaches the limiter at noon:** the
+    bench tests' noise at 0.5 V peak, decay 1, comes to 1.46 V in the hall
+    (limited) and 1.1 V in the plate and spring. At decay 0.5 and below it
+    stays under 0.7 V. So the decay test at 1 now runs with the level at 0.35.

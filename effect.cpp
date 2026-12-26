@@ -1,11 +1,11 @@
 // verb-garden: a mono reverb with three types on SW1: hall, plate and
 // spring. The interface is flowerbox/core/effect.h. Its controls follow
-// daisy-driver's: VR1 + SW4 level trim, VR2 mix, VR4 tight, VR6 tone,
-// LED2 showing SW1's position in the same colours.
+// daisy-driver's: VR1 level, VR2 mix, VR4 tight, VR6 tone, LED2
+// showing SW1's position in the same colours.
 //
 // Signal chain:
 //   guitar -> tight -> pre-delay -> hall | plate | spring -> tone
-//   -> mix with dry -> trim
+//   -> mix with dry -> level -> limiter
 // All three reverbs run all the time on the same input; SW1 chooses which
 // one is heard, with a 20 ms crossfade, so switching type keeps the tail
 // of what was just played and doesn't click.
@@ -47,25 +47,19 @@ enum Knob
 //         them (flowerbox/core/effect.h, Source::kSw1): hall with the
 //         lever towards the USB-C ports, spring away from them
 //         (flowerbox/docs/pedal-kit.md "Controls in firmware").
-//   trim: SW4, whether VR1 (level trim) is used, as on daisy-driver. Off
-//         after reset: the trim is 0 dB and VR1 does nothing. Each press of
-//         SW4 toggles it; when on, VR1 sets the trim from where it stands,
-//         so set VR1 near noon (0 dB) before pressing.
-//   pre:  SW5, whether VR5 (pre-delay) is used, in the same way. Off after
-//         reset: no pre-delay and VR5 does nothing. Each press of SW5
-//         toggles it; switching it either way glides (kPredelaySlew), so
-//         it doesn't click.
+//   pre:  SW5, whether VR5 (pre-delay) is used. Off after reset: no
+//         pre-delay and VR5 does nothing. Each press of SW5 toggles it;
+//         switching it either way glides (kPredelaySlew), so it doesn't
+//         click.
 enum SettingIndex
 {
     SET_TYPE,
-    SET_TRIM,
     SET_PRE,
 };
 const char* const kTypeNames[] = {"hall", "plate", "spring", nullptr};
 const char* const kOnOff[]     = {"off", "on", nullptr};
 const Setting     kSettings[]  = {
     {"type", Source::kSw1, kTypeNames, 1},
-    {"trim", Source::kSw4, kOnOff, 0},
     {"pre", Source::kSw5, kOnOff, 0},
     {},
 };
@@ -117,7 +111,18 @@ constexpr float kTypeFadeStep        = 1.0f / 960.0f;
 int             type                 = 1;
 float           type_gain[kNumTypes] = {0.0f, 1.0f, 0.0f};
 
-float trim     = 1.0f; // output trim (VR1)
+// Output levels, as fractions of full scale, which is about 2.94 V peak at J3
+// (flowerbox/docs/pedal-kit.md "Measured full scale"). oshibana's values:
+//   kLevelKnee: the limiter leaves everything below this alone.
+//   kLevelMax:  it rounds off the rest and never passes this.
+// Higher than daisy-driver's 0.3 and 0.6 V, which would distort hard playing:
+// a guitar strummed as hard as it goes peaks at 1.28 V in bypass
+// (daisy-driver's STATUS.md, 2026-12-26).
+constexpr float kFullScaleVolts = 2.94f;
+constexpr float kLevelKnee      = 1.0f / kFullScaleVolts;
+constexpr float kLevelMax       = 1.5f / kFullScaleVolts;
+
+float level    = 1.0f; // output level (VR1)
 float dry_gain = 1.0f; // equal-power mix (VR2)
 float wet_gain = 0.0f;
 ATone tight;           // high-pass into the reverbs
@@ -127,6 +132,17 @@ Tone  tone;            // low-pass on the wet signal
 float KnobToFreq(float knob, float lo, float hi)
 {
     return lo * powf(hi / lo, knob);
+}
+
+// Straight up to kLevelKnee, then bends over to kLevelMax. SoftClip starts
+// with a slope of 1 and stays within +-1 (DaisySP Source/Utility/dsp.h:242).
+float Limit(float x)
+{
+    const float a = fabsf(x);
+    if(a <= kLevelKnee)
+        return x;
+    constexpr float range = kLevelMax - kLevelKnee;
+    return copysignf(kLevelKnee + range * SoftClip((a - kLevelKnee) / range), x);
 }
 } // namespace
 
@@ -145,15 +161,9 @@ void SetParams(const Params& p)
 {
     const float* k = p.knob;
 
-    // VR1: knob 0..1 -> -12..+12 dB -> linear gain, only while SW4 has
-    // turned the trim on; otherwise 0 dB whatever VR1 reads.
-    if(p.setting[SET_TRIM] == 1)
-    {
-        const float trim_db = (k[KNOB_LEVEL] - 0.5f) * 24.0f;
-        trim                = powf(10.0f, trim_db / 20.0f);
-    }
-    else
-        trim = 1.0f;
+    // VR1: level, a square law: silent fully down, 0 dB at noon, +12 dB
+    // fully up, as on daisy-driver.
+    level = 4.0f * k[KNOB_LEVEL] * k[KNOB_LEVEL];
 
     // VR2: mix, equal-power. The reverb tail is not in phase with the dry
     // signal, so a linear crossfade (daisy-driver's) would dip in the
@@ -213,7 +223,7 @@ float Process(float in)
     }
     wet = tone.Process(wet);
 
-    return (dry_gain * in + wet_gain * wet) * trim;
+    return Limit((dry_gain * in + wet_gain * wet) * level);
 }
 
 // LED2 shows the reverb type picked with SW1, in daisy-driver's colours
