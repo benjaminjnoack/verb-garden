@@ -173,3 +173,16 @@ commit, what was tried and what happened, with links to the captures in
   Not checked: the limiter with reverb, the controls by hand, a guitar, the
   amp, the output during a flash or power on and off. Left on the board:
   84c55e0.
+- 2026-12-26, by 17:46, played with a guitar (user; build not stated, last
+  flashed was 84c55e0):
+  - **Don't use it in the loop of a noise suppressor** (BOSS NS-2). When the
+    guitar cuts in and out quickly, as with a quick palm mute, the reverb of
+    what was played before resumes as the gate opens for the next note: "It
+    just sounds weird". Expected from the chain, not measured: the gate mutes
+    the pedal's output, but the tail goes on inside it. No firmware change;
+    the README now says where to put the pedal.
+  - Outside the suppressor's loop it works as it should, also in the amp's
+    FX loop.
+  - **The tone in the amp's FX loop is still there** (first heard 2026-12-15,
+    flowerbox's README, "Find the cause of the tone"). Not measured.
+  Settings, reverb type and power supply not recorded.

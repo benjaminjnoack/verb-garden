@@ -41,6 +41,8 @@ The decay range depends on the type: the plate's shortest is about 0.6 s and the
 
 - Guitar into IN LEFT. OUT LEFT and OUT RIGHT carry the same mono signal.
 - 9 V centre-negative supply on the barrel jack.
+- It belongs in the amp's FX loop, but also works in front of the amp. In the one amp loop tried, there is a constant high-pitched tone, about 1 kHz by ear, whose cause isn't known yet.
+- **Don't put it in the loop of a noise suppressor** such as the BOSS NS-2. The gate mutes the output while the tail keeps ringing in the pedal, so after a quick palm mute the old tail comes back with the next note. Put the reverb after the suppressor.
 
 ## Build and flash
 

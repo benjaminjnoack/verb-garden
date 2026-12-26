@@ -46,6 +46,18 @@ Connections: guitar into IN LEFT (J2); OUT LEFT (J3) and OUT RIGHT (J5)
 carry the same signal. 9 V centre-negative supply on the barrel jack.
 Seed3's own USB-C for flashing only.
 
+**Where to put it:** in the amp's FX loop, after the preamp, or in front of
+the amp. **Not in the loop of a noise suppressor** such as the BOSS NS-2: the
+gate mutes the reverb's output but the tail keeps ringing inside the pedal, so
+after a quick palm mute the tail of what you played before comes back when the
+gate opens for the next note. Put the reverb after the suppressor instead.
+
+Known problem: in the user's amp's FX loop there is a constant high-pitched
+tone, about 1 kHz by ear. The cause isn't known
+([flowerbox/README.md](flowerbox/README.md) has what to try). Keep the amp off
+while powering, restarting or flashing the pedal
+([flowerbox/docs/pedal-kit.md](flowerbox/docs/pedal-kit.md)).
+
 ## Remote control
 
 Over USB serial on the kit's J7, SW2 on remote
