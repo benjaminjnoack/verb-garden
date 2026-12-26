@@ -135,3 +135,5 @@ commit, what was tried and what happened, with links to the captures in
   board: c8e4f2b.
   [`bench/2026-12-25-1923-test-results.csv`](bench/2026-12-25-1923-test-results.csv),
   [manifest](bench/MANIFEST.md).
+- 2026-12-25: moved to flowerbox 77d63be (a25f6df), which changes only
+  documentation and one comment in `core/`. Builds; not flashed.
