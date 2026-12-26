@@ -2,7 +2,9 @@
 
 # verb-garden
 
-A mono guitar reverb for the Daisy Seed3 in the Seed3 Pedal dev kit, with
+A mono guitar reverb for the Daisy
+[Seed3](https://daisy.audio/products/seed3) in the
+[Seed3 Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal), with
 three types on SW1: **hall**, **plate** and **spring**. Its controls follow
 [daisy-driver](https://github.com/benjaminjnoack/daisy-driver)'s: the same
 trim, mix, tight and tone, and LED2 shows SW1's position in the same

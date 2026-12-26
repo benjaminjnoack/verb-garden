@@ -10,7 +10,8 @@ commit, what was tried and what happened, with links to the captures in
   and tone, plus decay and pre-delay (4c58d75). Builds; FLASH 111968 B
   (85%). Decay times and output levels checked only in a host simulation
   (commit messages d7e2f76, 36456d0, 4c58d75). Not yet flashed: the first
-  use of the kit's SDRAM, and the CPU cost of running all three types
+  use of the
+  [kit](https://daisy.audio/products/seed3-development-kit-pedal)'s SDRAM, and the CPU cost of running all three types
   (`cpu`) is not known.
 - 2026-12-15 17:29, first run on hardware: a425d05 (FLASH 111960 B)
   flashed over ROM DFU (usual `Error 74`), RESET (user), SW2 on remote.
@@ -128,7 +129,7 @@ commit, what was tried and what happened, with links to the captures in
     the tests meant to catch them (not committed).
   - One of five repeat runs failed from its 22nd test on: the computer went
     to sleep in the middle of it (18:55-19:09, kernel log), which cut off the
-    AD2. Another failed on the hall's loudness, which was then averaged over
+    [AD2](https://digilent.com/shop/analog-discovery-2-100ms-s-usb-oscilloscope-logic-analyzer-and-variable-power-supply/). Another failed on the hall's loudness, which was then averaged over
     one second; it is now three, with limits centred on the measurements.
   Not checked: clicks when switching type or turning the pre-delay, the
   controls by hand, the LEDs, a cold start, and playing a guitar. Left on the
