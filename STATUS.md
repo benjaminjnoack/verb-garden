@@ -105,3 +105,33 @@ commit, what was tried and what happened, with links to the captures in
   (979032c), the hand checks (knobs, SW1, SW3, SW4 and, for the first time,
   SW5) are done and it starts by itself after a power cycle. Playing a guitar
   through this build was not reported.
+- 2026-12-25 18:41-19:23: **bench tests added: `make test`** (`tests/`,
+  flowerbox 137f320). The effect is unchanged since 979032c. Standard setup,
+  J7 connected, all set over J7, no buttons. c8e4f2b: 45 passed in 109 s
+  after a 3.9 s flash. Measured with noise over whole bands, because single
+  tones don't repeat (14:20 above):
+  - **Decay times, measured on hardware for the first time**, RT60 at
+    200 Hz-1 kHz with VR3 at 0, 0.5 and 1 (0.3, 1.73 and 10 s asked for):
+    hall 0.32, 1.71, 9.7 s; plate 0.62, 1.88, 10.1; spring 0.33, 1.99, 5.2.
+    Runs differ by up to 10%. The README's earlier limits (hall about 6 s,
+    spring about 2.5 s) came from a simulation; corrected there.
+  - Loudness against bypass, 100 Hz-4 kHz, half decay: hall -1.3, plate -1.2,
+    spring -1.2 dB (-1.3 designed). The hall's moves by several tenths of a
+    dB from run to run, because its delays wander at random.
+  - Pre-delay -0.1, 74.9 and 150.0 ms at VR5 0, 0.5 and 1. Tone and tight
+    within 0.25 dB of their design. Wet only, no input, decay 1: 0.21-0.28 mV
+    rms, bypass 0.22. A tail goes on after a type change and stops in bypass.
+  - Load 48.8%, highest peak 60.4% (57% at 14:20).
+  - **The tests can fail:** builds with a linear mix, pre-delay only to
+    140 ms, the hall's decay set for the wrong loop length, tone only to
+    6 kHz, the spring 2.3 dB louder, and hall and plate swapped each failed
+    the tests meant to catch them (not committed).
+  - One of five repeat runs failed from its 22nd test on: the computer went
+    to sleep in the middle of it (18:55-19:09, kernel log), which cut off the
+    AD2. Another failed on the hall's loudness, which was then averaged over
+    one second; it is now three, with limits centred on the measurements.
+  Not checked: clicks when switching type or turning the pre-delay, the
+  controls by hand, the LEDs, a cold start, and playing a guitar. Left on the
+  board: c8e4f2b.
+  [`bench/2026-12-25-1923-test-results.csv`](bench/2026-12-25-1923-test-results.csv),
+  [manifest](bench/MANIFEST.md).

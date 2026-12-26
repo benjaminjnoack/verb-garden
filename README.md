@@ -29,7 +29,7 @@ tail and doesn't click.
 | Knob 1 (VR1) | Level trim while the effect is on: -12 dB to +12 dB. Only while the trim is on (SW4); otherwise 0 dB. As daisy-driver |
 | Button SW4 | Trim on/off: off after reset (0 dB, VR1 ignored); each press toggles. Set VR1 near noon before turning it on |
 | Knob 2 (VR2) | Mix: fully down = dry, fully clockwise = reverb only. Equal-power (the tail isn't in phase with the dry signal, so daisy-driver's linear mix would dip in the middle) |
-| Knob 3 (VR3) | Decay: RT60 0.3 s to 10 s, log scale. The spring stops at about 2.5 s and the hall at about 6 s (simulated) |
+| Knob 3 (VR3) | Decay: RT60 0.3 s to 10 s, log scale. The spring stops at about 5 s and the plate starts at about 0.6 s (measured at 200 Hz-1 kHz; higher notes die away sooner) |
 | Knob 4 (VR4) | Tight: high-pass into the reverb, 20 Hz (full bass) to 800 Hz. As daisy-driver |
 | Knob 5 (VR5) | Pre-delay: 0 to 150 ms, glides when turned. Only while pre-delay is on (SW5); otherwise none |
 | Button SW5 | Pre-delay on/off: off after reset (no pre-delay, VR5 ignored); each press toggles. Glides either way, so no click |
