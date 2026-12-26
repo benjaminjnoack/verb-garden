@@ -1,0 +1,81 @@
+# verb-garden
+
+verb-garden is a mono guitar reverb for the Daisy Seed3 in the Seed3 Pedal dev kit. A three-way toggle picks a **hall**, a **plate** or a **spring**.
+
+All three run all the time on the same input, and the toggle crossfades between them over 20 ms. You can change type while a tail is ringing and it carries on in the new type.
+
+## The three reverbs
+
+- **Hall:** DaisySP's `ReverbSc`, an eight-line feedback delay network.
+- **Plate:** Jon Dattorro's figure-of-eight plate, from "Effect Design, Part 1" (JAES, 1997).
+- **Spring:** a simplified version of the model in "Parametric Spring Reverberation Effect" by Välimäki, Parker and Abel (JAES, 2010). Three loops of stretched allpass filters spread each note out in time to give the spring's chirp.
+
+The signal path is: tight → pre-delay → reverb → tone → mix with dry → level trim.
+
+## Controls
+
+| Control | What it does |
+|---------|--------------|
+| Knob 1 | Level trim, -12 to +12 dB, when switched on with SW4 |
+| Knob 2 | Mix, from dry to reverb only |
+| Knob 3 | Decay, 0.3 to 10 s |
+| Knob 4 | Tight: cuts bass going into the reverb, 20 to 800 Hz |
+| Knob 5 | Pre-delay, 0 to 150 ms, when switched on with SW5 |
+| Knob 6 | Tone: low-pass on the reverb, 800 Hz (dark) to 12 kHz (bright) |
+| SW1 | Type: hall (lever towards the USB-C ports), plate (centre), spring (away from them) |
+| SW2 | Local control (lever away from the USB-C ports) or remote control over USB (towards them) |
+| SW3 | Effect on (lever away from the USB-C ports) or bypass |
+| SW4 | Level trim on/off |
+| SW5 | Pre-delay on/off |
+| LED1 | Lit while the effect is on |
+| LED2 | Type: blue for hall, green for plate, red for spring |
+
+Trim and pre-delay are off at power-up, so knobs 1 and 5 do nothing until you press SW4 or SW5. Set knob 1 near noon before turning the trim on, to avoid a jump in level.
+
+The decay range depends on the type: the plate's shortest is about 0.6 s and the spring's longest is about 5 s. Bypass cuts the tail.
+
+## Connections
+
+- Guitar into IN LEFT. OUT LEFT and OUT RIGHT carry the same mono signal.
+- 9 V centre-negative supply on the barrel jack.
+
+## Build and flash
+
+The source is at [github.com/benjaminjnoack/verb-garden](https://github.com/benjaminjnoack/verb-garden).
+
+```sh
+git clone --recurse-submodules https://github.com/benjaminjnoack/verb-garden.git
+cd verb-garden
+flowerbox/tools/setup.sh   # once: libraries and Python tools
+make
+```
+
+The default build runs from SRAM under the Daisy Bootloader. If a flowerbox-based pedal is already running on the kit, set SW2 to remote and run `make flash`, which flashes over the kit's own USB port (J7) without any button presses.
+
+If the pedal can't be reached that way, press and release RESET, tap BOOT while the Seed3's USER LED pulses, and run `make flash` again. This needs the Daisy Bootloader on the Seed3; `flowerbox/docs/flashing.md` in the repository has the details.
+
+## Remote control
+
+With SW2 on remote, every knob and setting can be driven over USB serial, which is handy for testing or for saving a sound as a script:
+
+```text
+set type plate
+set decay 0.6
+set mix 0.4
+```
+
+## Measured on the pedal
+
+- The three types are matched in loudness to within about 1 dB.
+- With no input, the reverb at full wet and longest decay adds almost no noise over bypass (0.21 to 0.28 mV RMS, against 0.22 mV).
+- CPU load is about 49% on average, with all three reverbs running. The highest peak seen was about 60%.
+
+The repository includes the bench tests behind these numbers and a dated log of what was tried on hardware.
+
+## Built on flowerbox
+
+verb-garden is built on [flowerbox](https://github.com/benjaminjnoack/flowerbox), a shared base for Seed3 pedal programs that handles the hardware, audio and remote control. The effect itself is a few small C++ files. Its tight, tone and trim controls and its LED colours follow [daisy-driver](https://github.com/benjaminjnoack/daisy-driver), another pedal on the same base.
+
+## License
+
+MIT. The firmware also links `ReverbSc`, `ATone` and `Tone` from DaisySP-LGPL, which are LGPL-2.1. libDaisy and DaisySP keep their own licenses.

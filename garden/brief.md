@@ -1,0 +1,1 @@
+Three reverbs in one mono guitar pedal for the Daisy Seed3 Pedal dev kit: hall, plate and spring on a toggle, with decay, pre-delay, tight and tone controls.
