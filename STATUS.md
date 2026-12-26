@@ -153,3 +153,23 @@ commit, what was tried and what happened, with links to the captures in
     bench tests' noise at 0.5 V peak, decay 1, comes to 1.46 V in the hall
     (limited) and 1.1 V in the plate and spring. At decay 0.5 and below it
     stays under 0.7 V. So the decay test at 1 now runs with the level at 0.35.
+- 2026-12-26 15:22-15:26, **84c55e0 flashed over J7 and measured**, standard
+  setup, no amp: **48 passed**
+  ([results](bench/2026-12-26-1524-test-results.csv),
+  [manifest](bench/MANIFEST.md)).
+  - Level at 0.25, noon and full up, dry: -12.06, 0.00 and +12.03 dB against
+    bypass. THD 0.06% full up at 0.6 V. Fully down: under 0.5 mV rms, dry
+    and reverb.
+  - Limiter, 1.3 V in, dry, level full up: 1.56 V peak, 1.43 V rms (the leads
+    add 0.2 dB).
+  - Loudness, decay times, pre-delay, filters and noise are still within
+    their limits. Load 48.9%, highest peak 61%.
+  - The first flash worked, but `make test` stopped: J7 came up with wrong
+    USB names (manufacturer "Daisy Seed External", product garbled), so the
+    tools, which find the port by name, didn't see it. The firmware answered
+    normally on `/dev/ttyACM0`. A second flash, started with
+    `pedal_remote.py --port /dev/ttyACM0 bootloader`, came up right. The
+    kernel log has the same once before, 2026-12-16 20:12. Cause not known.
+  Not checked: the limiter with reverb, the controls by hand, a guitar, the
+  amp, the output during a flash or power on and off. Left on the board:
+  84c55e0.
