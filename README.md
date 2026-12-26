@@ -69,19 +69,25 @@ Over USB serial on the kit's J7, SW2 on remote
 git clone --recurse-submodules <this repository>   # or, in a clone:
 flowerbox/tools/setup.sh   # once: submodules, libDaisy + DaisySP, bench venv
 make
-make program-dfu           # over J7, in the Daisy Bootloader (below)
+make flash                 # over J7, no buttons
+make test                  # the same, then the bench tests
 ```
 
-The pedal runs from SRAM under the Daisy Bootloader. To enter it, run
-`.venv/bin/python flowerbox/tools/bench/pedal_remote.py bootloader` (then
-wait 2 s), or press and release RESET and tap BOOT while the Seed3's USER LED
-pulses. The bootloader adds about 2 s before the pedal starts. To run from
+The pedal runs from SRAM under the Daisy Bootloader. If `make flash` can't
+reach it (another firmware, or a crash), press and release RESET, tap BOOT
+while the Seed3's USER LED pulses, and run it again. The bootloader adds about 2 s before the pedal starts. To run from
 internal flash instead, which **replaces the Daisy Bootloader**, use
 `make APP_TYPE=BOOT_NONE` and `make APP_TYPE=BOOT_NONE program-dfu` after
 BOOT + RESET on the Seed3's own USB-C.
 
 See [flowerbox/docs/flashing.md](flowerbox/docs/flashing.md). To move to a
 newer flowerbox: `flowerbox/tools/update.sh`.
+
+`make test` needs the bench setup and SW2 on remote
+([flowerbox/docs/testing.md](flowerbox/docs/testing.md)) and takes about two
+minutes. Besides the tests every pedal shares, it checks each type's
+loudness, decay times and character, the pre-delay, mix, trim, tight and
+tone, that tails survive a type change, the noise and the CPU load.
 
 ## Layout
 
@@ -93,6 +99,7 @@ newer flowerbox: `flowerbox/tools/update.sh`.
 | `delay.h` | Delay line and allpass used by both |
 | `Makefile` | `TARGET`, the LGPL flag, the extra sources; includes `flowerbox/pedal.mk` |
 | `flowerbox/` | flowerbox, pinned |
+| `tests/` | Bench tests of the reverbs, run by `make test` |
 | `STATUS.md` | The dated log of what was tried on hardware |
 | `bench/` | This pedal's captures and `MANIFEST.md` |
 | `images/` | The README banner, `verb-garden.svg`, and a 640×360 crop of it, `verb-garden-640x360.png` |
