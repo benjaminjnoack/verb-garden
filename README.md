@@ -154,8 +154,9 @@ is known: some combinations of settings may just not be very useful.
   and no input: hall 0.30, plate 0.25, spring 0.20 mV rms, against 0.21 in
   bypass (0f5593c, `STATUS.md`).
 - **Look at the uneven sound with a long decay and a dark tone.** With VR3
-  (decay) high and VR6 (tone) low, the output sounds uneven. Which types do
-  it wasn't noted, and nothing has been measured.
+  (decay) high and VR6 (tone) low, the output, particularly of notes high
+  on the fretboard, sounds uneven. Which types do it wasn't noted,
+  and nothing has been measured.
 
 ## Status
 
