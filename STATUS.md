@@ -186,3 +186,28 @@ commit, what was tried and what happened, with links to the captures in
   - **The tone in the amp's FX loop is still there** (first heard 2026-12-15,
     flowerbox's README, "Find the cause of the tone"). Not measured.
   Settings, reverb type and power supply not recorded.
+- 2026-12-26 19:19-19:31: **a fix for the FX-loop tone, on the bench only so
+  far.** flowerbox traced such a tone to bursts of SDRAM work, one per audio
+  block (`flowerbox/docs/fx-loop-tone.md`). 0f5593c (branch `spread-work`)
+  runs the reverbs one sample at a time, evenly over the block. The DSP is
+  unchanged; the delay from input to output is 1 ms longer (by design, not
+  measured). Standard setup, J7 connected, no amp.
+  - `make test`: 48 passed. Load 49.4%, as before, highest peak 64%. No late
+    blocks, also with knobs set over J7 without a pause.
+  - 1 kHz at J3, W1 off, 5 s records (not saved): 4 to 8 µV peak in bypass and
+    with the effect on, which is the noise. 84c55e0 had about 30 µV in bypass
+    at 17:55 the same day (a coarser measurement).
+  - Output: no input, hall, level, mix and decay full up: 2.9 mV peak. 150 mV
+    in, level and mix at 0.5: 176 mV peak. 700 mV in, dry, level full up:
+    1.56 V peak, the limiter's level, as before.
+  - Tried first: 2-sample audio blocks (5550073, branch `small-blocks`). 8
+    tests failed, with 8% THD: there wasn't time for them.
+  **Not checked: the amp's FX loop**, a guitar, the controls by hand, power
+  on and off. Left on the board: this build's firmware.
+  [tests](bench/2026-12-26-1929-test-results.csv),
+  [bypass, no input](bench/2026-12-26-1930-j3-spread-bypass-no-input.png),
+  [hall, loudest, no input](bench/2026-12-26-1930-j3-spread-hall-loudest-no-input.png),
+  [level and mix at noon](bench/2026-12-26-1930-j3-spread-noon-1khz-150mv.png),
+  [level full up, 700 mV](bench/2026-12-26-1930-j3-spread-level-full-1khz-700mv.png),
+  [2-sample tests, failed](bench/2026-12-26-1921-test-results.csv),
+  [manifest](bench/MANIFEST.md).

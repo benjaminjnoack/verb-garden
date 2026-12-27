@@ -53,8 +53,10 @@ after a quick palm mute the tail of what you played before comes back when the
 gate opens for the next note. Put the reverb after the suppressor instead.
 
 Known problem: in the user's amp's FX loop there is a constant high-pitched
-tone, about 1 kHz by ear. The cause isn't known
-([flowerbox/README.md](flowerbox/README.md) has what to try). Keep the amp off
+tone, about 1 kHz by ear. The likely cause is the reverbs' bursts of work on
+the external memory ([flowerbox/docs/fx-loop-tone.md](flowerbox/docs/fx-loop-tone.md)).
+The work is now spread out, which removes the tone on the bench; not yet
+tried in the loop. Keep the amp off
 while powering, restarting or flashing the pedal
 ([flowerbox/docs/pedal-kit.md](flowerbox/docs/pedal-kit.md)).
 
