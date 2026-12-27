@@ -222,3 +222,8 @@ commit, what was tried and what happened, with links to the captures in
     the noise floor depends on the type: hall the worst, plate somewhat above
     effect off, spring seemingly below it.
   - With VR3 high and VR6 (tone) low the output sounds uneven.
+- 2026-12-27 08:00: **moved to flowerbox v0.1.0**, 07cde50, flashed over J7.
+  The effect is 0f5593c's, unchanged. Standard setup, no amp. `make test`:
+  48 passed, load 49.5%, no late blocks
+  ([results](bench/2026-12-27-0802-test-results.csv),
+  [manifest](bench/MANIFEST.md)). Not played on this build.
