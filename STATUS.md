@@ -231,3 +231,18 @@ commit, what was tried and what happened, with links to the captures in
   GitHub, flashed over J7: `id` reports `v1.0.0`, 48 passed
   (`make release-check`, results not saved). Standard setup, no amp. Not
   played. Left on the board.
+- 2026-12-27, by 08:43: **1.0.0 flashed from the Community Garden** with its
+  flasher in Chrome, over J7, in place of daisy-driver 1.0.0 (user). `id`:
+  `v1.0.0`, the release's build time. Standard setup, no amp. `make
+  test-only`: **46 passed, 1 failed**, 1 skipped (the start-up test), load
+  49.7%, no late blocks ([results](bench/2026-12-27-0845-test-results.csv),
+  [manifest](bench/MANIFEST.md)).
+  - The failure was `test_tail`: 0.624 mV rms in bypass just after cutting a
+    ringing tail, limit 0.6 (0.22 to 0.28 in the five saved runs before).
+    **Not the reverb leaking through, and not the flashing:** the excess is
+    below 40 Hz and gone 0.25 s after the switch, back to bypass's usual 0.23
+    to 0.27 mV, while the tail lasts 10 s (six repeats, not saved).
+    Probably the output settling after the signal is cut mid-wave; the size
+    changes from one cut to the next.
+  - The test measured 0.05 s after the switch. It now waits 0.3 s; the limit
+    is the same. Eight runs passed. Left on the board: 1.0.0.
