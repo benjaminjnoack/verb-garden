@@ -226,6 +226,14 @@ float Process(float in)
     return Limit((dry_gain * in + wet_gain * wet) * level);
 }
 
+// The hall, plate and pre-delay work on the SDRAM, and one burst of that per
+// audio block repeats at 1 kHz, which can be heard in an amp's FX loop, in
+// bypass too (flowerbox/docs/fx-loop-tone.md). So spread it out.
+bool SpreadWork()
+{
+    return true;
+}
+
 // LED2 shows the reverb type picked with SW1, in daisy-driver's colours
 // for the same positions: blue hall, green plate, red spring.
 void UpdateUi(daisy::pedal_devkit::Hardware& hw, const Params& p, bool on)
