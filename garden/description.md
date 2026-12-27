@@ -44,7 +44,19 @@ The decay range depends on the type: the plate's shortest is about 0.6 s and the
 - It belongs in the amp's FX loop, but also works in front of the amp.
 - **Don't put it in the loop of a noise suppressor** such as the BOSS NS-2. The gate mutes the output while the tail keeps ringing in the pedal, so after a quick palm mute the old tail comes back with the next note. Put the reverb after the suppressor.
 
-## Build and flash
+## Flash it
+
+The firmware file here is ready to flash: no toolchain needed. It runs under the Daisy Bootloader v6.4 in its "external" version, which takes programs over the kit's own USB port (J7), not the Seed3's. **Disconnect the amp first.**
+
+To flash it with [dfu-util](https://dfu-util.sourceforge.net/) instead, press and release RESET, tap BOOT while the Seed3's USER LED pulses, then:
+
+```sh
+dfu-util -a 0 -s 0x90040000:leave -d ,0483:df11 -D verb-garden-v1.0.0-seed3-pedal.bin
+```
+
+An error after "File downloaded successfully" is normal. Every version, with checksums and licences, is on [GitHub](https://github.com/benjaminjnoack/verb-garden/releases).
+
+## Build it yourself
 
 The source is at [github.com/benjaminjnoack/verb-garden](https://github.com/benjaminjnoack/verb-garden).
 
