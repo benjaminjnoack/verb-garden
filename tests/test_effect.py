@@ -190,7 +190,10 @@ def test_tail(pedal, noise, check):
     levels = {}
     for name, value in (("type", "hall"), ("type", "spring"), ("fx", "off")):
         pedal.set(name, value)
-        time.sleep(0.05)
+        # Cutting the tail mid-wave leaves a step that settles below 40 Hz for
+        # up to 0.25 s, 0.2 to 0.6 mV by chance. The tail lasts 10 s, so one
+        # that got through bypass would still show after that.
+        time.sleep(0.3 if value == "off" else 0.05)
         x, _ = capture(noise.dev, 0.2)
         levels[value] = 1000 * np.sqrt(np.mean(x ** 2))
     check("hall_mv", levels["hall"], 15, 1000)
