@@ -227,3 +227,7 @@ commit, what was tried and what happened, with links to the captures in
   48 passed, load 49.5%, no late blocks
   ([results](bench/2026-12-27-0802-test-results.csv),
   [manifest](bench/MANIFEST.md)). Not played on this build.
+- 2026-12-27, by 08:07: **1.0.0 released** (flowerbox v0.1.0). The `.bin` from
+  GitHub, flashed over J7: `id` reports `v1.0.0`, 48 passed
+  (`make release-check`, results not saved). Standard setup, no amp. Not
+  played. Left on the board.
