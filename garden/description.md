@@ -46,15 +46,22 @@ The decay range depends on the type: the plate's shortest is about 0.6 s and the
 
 ## Flash it
 
-The firmware file here is ready to flash: no toolchain needed. It runs under the Daisy Bootloader v6.4 in its "external" version, which takes programs over the kit's own USB port (J7), not the Seed3's. **Disconnect the amp first.**
+The firmware here is ready to flash, with no toolchain needed. **Disconnect the amp first.**
 
-To flash it with [dfu-util](https://dfu-util.sourceforge.net/) instead, press and release RESET, tap BOOT while the Seed3's USER LED pulses, then:
+**In Chrome or Edge:** use this page's flash button and follow its steps. They have been tried on the pedal kit. There are two USB ports:
+
+1. **The Seed3's own USB-C**, only to install the bootloader: the Daisy Bootloader v6.4 for external USB pins. If your Daisy already has that one, skip this.
+2. **The kit's own USB-C (J7)**, to flash the pedal. Tap RESET, then tap BOOT while the Seed3's USER LED pulses.
+
+**With [dfu-util](https://dfu-util.sourceforge.net/):** with that bootloader installed, connect J7, tap RESET, then tap BOOT while the USER LED pulses, and run:
 
 ```sh
 dfu-util -a 0 -s 0x90040000:leave -d ,0483:df11 -D verb-garden-v1.0.0-seed3-pedal.bin
 ```
 
-An error after "File downloaded successfully" is normal. Every version, with checksums and licences, is on [GitHub](https://github.com/benjaminjnoack/verb-garden/releases).
+An error after "File downloaded successfully" is normal.
+
+Unplug the Seed3's own USB-C before playing. Every version, with checksums and licences, is on [GitHub](https://github.com/benjaminjnoack/verb-garden/releases).
 
 ## Build it yourself
 
@@ -67,7 +74,7 @@ flowerbox/tools/setup.sh   # once: libraries and Python tools
 make
 ```
 
-The default build runs from SRAM under the Daisy Bootloader. If a flowerbox-based pedal is already running on the kit, set SW2 to remote and run `make flash`, which flashes over the kit's own USB port (J7) without any button presses.
+The default build runs from SRAM under the Daisy Bootloader. If a flowerbox-based pedal is already running on the kit, connect J7 and run `make flash`, which flashes over the kit's own USB port (J7) without any button presses.
 
 If the pedal can't be reached that way, press and release RESET, tap BOOT while the Seed3's USER LED pulses, and run `make flash` again. This needs the Daisy Bootloader on the Seed3; `flowerbox/docs/flashing.md` in the repository has the details.
 
@@ -84,8 +91,8 @@ set mix 0.4
 ## Measured on the pedal
 
 - The three types are matched in loudness to within about 1 dB.
-- With no input, the reverb at full wet and longest decay adds almost no noise over bypass (0.21 to 0.28 mV RMS, against 0.22 mV).
-- CPU load is about 49% on average, with all three reverbs running. The highest peak seen was about 60%.
+- With no input, the reverb at full wet and longest decay adds little noise: 0.30 mV RMS for the hall, 0.25 mV for the plate and 0.20 mV for the spring, against 0.21 mV in bypass.
+- CPU load is about 50% on average, with all three reverbs running. The highest peak seen was 64%.
 
 The repository includes the bench tests behind these numbers and a dated log of what was tried on hardware.
 

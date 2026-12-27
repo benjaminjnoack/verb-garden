@@ -44,7 +44,7 @@ keeps the tail and doesn't click.
 
 Connections: guitar into IN LEFT (J2); OUT LEFT (J3) and OUT RIGHT (J5)
 carry the same signal. 9 V centre-negative supply on the barrel jack.
-Seed3's own USB-C for flashing only.
+Seed3's own USB-C only to install the bootloader.
 
 **Where to put it:** in the amp's FX loop, after the preamp, or in front of
 the amp. **Not in the loop of a noise suppressor** such as the BOSS NS-2: the
@@ -53,12 +53,12 @@ after a quick palm mute the tail of what you played before comes back when the
 gate opens for the next note. Put the reverb after the suppressor instead.
 
 Keep the amp off while powering, restarting or flashing the pedal
-([flowerbox/docs/pedal-kit.md](flowerbox/docs/pedal-kit.md)).
+([flowerbox/docs/pedal-kit.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/pedal-kit.md)).
 
 ## Remote control
 
 Over USB serial on the kit's J7, SW2 on remote
-([flowerbox/docs/remote-control.md](flowerbox/docs/remote-control.md)).
+([flowerbox/docs/remote-control.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/remote-control.md)).
 
 | Command | Effect |
 |---------|--------|
@@ -77,6 +77,10 @@ Over USB serial on the kit's J7, SW2 on remote
 The latest version, ready to flash:
 **[verb-garden releases](https://github.com/benjaminjnoack/verb-garden/releases/latest)** (the file ending in
 `-seed3-pedal.bin`). No toolchain needed.
+
+The easiest way to flash it is from its page in the
+[Daisy Community Garden](https://bell.daisy.audio/garden), in Chrome or Edge:
+it installs the bootloader too, if needed. By hand:
 
 1. **Disconnect or switch off the amp:** flashing and restarting can send
    loud bursts to the output.
@@ -112,11 +116,11 @@ internal flash instead, which **replaces the Daisy Bootloader**, use
 `make APP_TYPE=BOOT_NONE` and `make APP_TYPE=BOOT_NONE program-dfu` after
 BOOT + RESET on the Seed3's own USB-C.
 
-See [flowerbox/docs/flashing.md](flowerbox/docs/flashing.md). To move to a
+See [flowerbox/docs/flashing.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/flashing.md). To move to a
 newer flowerbox: `flowerbox/tools/update.sh`.
 
 `make test` needs the bench setup and SW2 on remote
-([flowerbox/docs/testing.md](flowerbox/docs/testing.md)) and takes about two
+([flowerbox/docs/testing.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/testing.md)) and takes about two
 minutes. Besides the tests every pedal shares, it checks each type's
 loudness, decay times and character, the pre-delay, mix, the level knob
 and its limit, tight and tone, that tails survive a type change, the noise
