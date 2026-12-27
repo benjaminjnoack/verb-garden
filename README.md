@@ -52,12 +52,7 @@ gate mutes the reverb's output but the tail keeps ringing inside the pedal, so
 after a quick palm mute the tail of what you played before comes back when the
 gate opens for the next note. Put the reverb after the suppressor instead.
 
-Known problem: in the user's amp's FX loop there is a constant high-pitched
-tone, about 1 kHz by ear. The likely cause is the reverbs' bursts of work on
-the external memory ([flowerbox/docs/fx-loop-tone.md](flowerbox/docs/fx-loop-tone.md)).
-The work is now spread out, which removes the tone on the bench; not yet
-tried in the loop. Keep the amp off
-while powering, restarting or flashing the pedal
+Keep the amp off while powering, restarting or flashing the pedal
 ([flowerbox/docs/pedal-kit.md](flowerbox/docs/pedal-kit.md)).
 
 ## Remote control
@@ -118,6 +113,21 @@ and the CPU load.
 | `STATUS.md` | The dated log of what was tried on hardware |
 | `bench/` | This pedal's captures and `MANIFEST.md` |
 | `images/` | The README banner, `verb-garden.svg`, and a 640×360 crop of it, `verb-garden-640x360.png` |
+
+## To do
+
+Both heard by the user on 2026-12-26 in the amp's FX loop. Not bugs as far as
+is known: some combinations of settings may just not be very useful.
+
+- **Look at the noise floor at the longest decay.** With VR3 (decay) fully up,
+  and level and mix at about noon, it differs a lot between the types: hall is
+  the worst, plate raises it a little over effect off, and spring seems to
+  lower it. The bench has the same order, reverb only at the longest decay
+  and no input: hall 0.30, plate 0.25, spring 0.20 mV rms, against 0.21 in
+  bypass (0f5593c, `STATUS.md`).
+- **Look at the uneven sound with a long decay and a dark tone.** With VR3
+  (decay) high and VR6 (tone) low, the output sounds uneven. Which types do
+  it wasn't noted, and nothing has been measured.
 
 ## Status
 

@@ -211,3 +211,14 @@ commit, what was tried and what happened, with links to the captures in
   [level full up, 700 mV](bench/2026-12-26-1930-j3-spread-level-full-1khz-700mv.png),
   [2-sample tests, failed](bench/2026-12-26-1921-test-results.csv),
   [manifest](bench/MANIFEST.md).
+- 2026-12-26, by 20:26, user, in the amp's FX loop (build not stated; last
+  flashed was f0a4593, whose firmware source is 0f5593c's): **the tone is
+  gone.** "It works wonderfully", played for a long time. That confirms the
+  cause: the reverbs' SDRAM work in one burst per audio block. Powered as
+  always in the guitar rig (`flowerbox/docs/bench.md`, "Guitar rig"); amp
+  settings not recorded. Two other things noticed, neither necessarily a bug,
+  now in the README's to-do:
+  - With VR3 (decay) fully up, level at noon and mix at noon or a little less,
+    the noise floor depends on the type: hall the worst, plate somewhat above
+    effect off, spring seemingly below it.
+  - With VR3 high and VR6 (tone) low the output sounds uneven.
