@@ -140,6 +140,7 @@ and the CPU load.
 | `CHANGELOG.md` | What changed in each version |
 | `STATUS.md` | The dated log of what was tried on hardware |
 | `bench/` | This pedal's captures and `MANIFEST.md` |
+| `docs/` | [The tone in the FX loop](docs/fx-loop-tone.md): how it was found and fixed |
 | `images/` | The README banner, `verb-garden.svg`, and a 640×360 crop of it, `verb-garden-640x360.png` |
 
 ## To do
