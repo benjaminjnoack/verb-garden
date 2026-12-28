@@ -246,3 +246,20 @@ commit, what was tried and what happened, with links to the captures in
     changes from one cut to the next.
   - The test measured 0.05 s after the switch. It now waits 0.3 s; the limit
     is the same. Eight runs passed. Left on the board: 1.0.0.
+- 2026-12-28 07:38-07:46: **the FX-loop tone measured before and after, for
+  [docs/fx-loop-tone.md](docs/fx-loop-tone.md).** Standard setup as left on the
+  bench (cables checked only by the bypass gain, +0.20 dB), J7 connected, no
+  amp. 20 s records, W1 off, hall, knobs at 0.5. The line at 1 kHz, V peak:
+  - 84c55e0 (before the fix): 27.2 µV in bypass, 21.6 with the effect on;
+    25.5 in bypass when flashed again at the end.
+  - v1.0.0 built from its tag: 1.0 and 1.9 µV, against noise of up to 1.9.
+    `make test-only ANY=1`: 47 passed, 1 skipped (results not saved).
+  - v1.0.0 with `SpreadWork()` returning false: 25.1 and 22.5 µV.
+  - flowerbox's SW1 load build, rebuilt from its patch, VR1 0.5: SDRAM bursts
+    100.5 µV, chip memory 2.7, spread 0.5, effect off 1.2. On 2026-12-26 it
+    read 36 for SDRAM and 21 for chip memory. Why they differ is not known.
+  - Also a line near 3.03 kHz in every build, about 10 µV, not a multiple of
+    the block rate. Source not known.
+  Not played. Left on the board: lotus 1.0.0, GitHub's `.bin`, as it was found.
+  [summary](bench/2026-12-28-0745-j3-tone-summary.csv),
+  [manifest](bench/MANIFEST.md).
