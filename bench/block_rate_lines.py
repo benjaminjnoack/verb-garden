@@ -8,7 +8,8 @@ noise. This takes a continuous record (the AD2's record mode) with W1 off:
               records, prints the lines, keeps the raw samples in --raw
   summarise   all states in --raw: spectra, averaged-block and summary CSVs
               in bench/
-  plot        the figures in docs/images/, from those CSVs
+  plot        the figures in flowerbox/docs/images/, from those CSVs; commit
+              them in flowerbox
 
 Run from the repository's top, WaveForms closed, no amp connected:
   .venv/bin/python bench/block_rate_lines.py record --raw DIR --name before \\
@@ -21,7 +22,7 @@ averaged; a line is the energy of +-4 bins, in V peak. Averaged block: the
 samples are folded at the block rate, which is searched within 0.1 Hz of
 BLOCK_RATE for the strongest result, because the pedal and the AD2 have separate
 clocks. That search can only make a quiet state look worse, not better.
-docs/fx-loop-tone.md uses the results.
+flowerbox/docs/fx-loop-tone.md uses the results.
 """
 import argparse
 import ctypes as C
@@ -198,7 +199,7 @@ INK, MUTED = "#191919", "#666666"
 
 
 def cmd_plot(a):
-    """The figures of docs/fx-loop-tone.md, from the CSVs summarise wrote."""
+    """The figures of flowerbox/docs/fx-loop-tone.md, from the CSVs summarise wrote."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -213,7 +214,7 @@ def cmd_plot(a):
     spec, block, summ = load("spectra"), load("averaged-block"), load("summary")
     info = {n: {k: v[i] for k, v in summ.items()} for i, n in enumerate(summ["state"])}
     hz = np.array(spec["cell_centre_hz"], float) / 1000
-    out = TOP / "docs/images"
+    out = TOP / "flowerbox/docs/images"
     out.mkdir(parents=True, exist_ok=True)
 
     def panels(fname, rows, title, ymax, labels):

@@ -52,6 +52,14 @@ gate mutes the reverb's output but the tail keeps ringing inside the pedal, so
 after a quick palm mute the tail of what you played before comes back when the
 gate opens for the next note. Put the reverb after the suppressor instead.
 
+**Spread block processing:** the hall, plate and pre-delay are in the SDRAM,
+and working on it in one burst per audio block, 1000 times a second, can put a
+1 kHz tone into an amp's FX loop, even in bypass. So this pedal uses
+flowerbox's spread block processing (`SpreadWork()` in `effect.cpp`): the same
+work in 48 slices, evenly over each block, for 1 ms more delay from input to
+output. It removed the tone this pedal had. How it was found and fixed:
+[flowerbox/docs/fx-loop-tone.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/fx-loop-tone.md).
+
 Keep the amp off while powering, restarting or flashing the pedal
 ([flowerbox/docs/pedal-kit.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/pedal-kit.md)).
 
@@ -140,7 +148,6 @@ and the CPU load.
 | `CHANGELOG.md` | What changed in each version |
 | `STATUS.md` | The dated log of what was tried on hardware |
 | `bench/` | This pedal's captures and `MANIFEST.md` |
-| `docs/` | [The tone in the FX loop](docs/fx-loop-tone.md): how it was found and fixed |
 | `images/` | The README banner, `verb-garden.svg`, and a 640×360 crop of it, `verb-garden-640x360.png` |
 
 ## To do

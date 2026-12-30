@@ -247,7 +247,8 @@ commit, what was tried and what happened, with links to the captures in
   - The test measured 0.05 s after the switch. It now waits 0.3 s; the limit
     is the same. Eight runs passed. Left on the board: 1.0.0.
 - 2026-12-28 07:38-07:46: **the FX-loop tone measured before and after, for
-  [docs/fx-loop-tone.md](docs/fx-loop-tone.md).** Standard setup as left on the
+  [the write-up](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/fx-loop-tone.md)**
+  (moved to flowerbox on 2026-12-30). Standard setup as left on the
   bench (cables checked only by the bypass gain, +0.20 dB), J7 connected, no
   amp. 20 s records, W1 off, hall, knobs at 0.5. The line at 1 kHz, V peak:
   - 84c55e0 (before the fix): 27.2 µV in bypass, 21.6 with the effect on;
