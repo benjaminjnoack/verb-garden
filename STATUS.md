@@ -264,3 +264,8 @@ commit, what was tried and what happened, with links to the captures in
   Not played. Left on the board: lotus 1.0.0, GitHub's `.bin`, as it was found.
   [summary](bench/2026-12-28-0745-j3-tone-summary.csv),
   [manifest](bench/MANIFEST.md).
+- 2026-12-30 13:41-14:01: **FSW1 switches the effect, besides SW3**
+  (40261bd, flowerbox v0.1.0-10-gb1b6267, flashed over J7). Standard setup, no amp.
+  `make test`: 48 passed, load 49.5%, no late blocks; results not saved. By hand in
+  local mode (user, by 14:01): each press of FSW1 switches LED1. Not
+  checked: a guitar, an amp, how switching sounds.
