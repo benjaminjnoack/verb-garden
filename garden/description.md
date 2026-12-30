@@ -24,7 +24,8 @@ The signal path is: tight → pre-delay → reverb → tone → mix with dry →
 | Knob 6 | Tone: low-pass on the reverb, 800 Hz (dark) to 12 kHz (bright) |
 | SW1 | Type: hall (lever towards the USB-C ports), plate (centre), spring (away from them) |
 | SW2 | Local control (lever away from the USB-C ports) or remote control over USB (towards them) |
-| SW3 | Effect on (lever away from the USB-C ports) or bypass |
+| Footswitch 1 | Each press switches the effect on or off |
+| SW3 | Moving it switches the effect on (lever away from the USB-C ports) or to bypass (towards them). Its position decides at power-up |
 | SW5 | Pre-delay on/off |
 | LED1 | Lit while the effect is on |
 | LED2 | Type: blue for hall, green for plate, red for spring |

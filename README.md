@@ -36,7 +36,8 @@ keeps the tail and doesn't click.
 | Button SW5 | Pre-delay on/off: off after reset (no pre-delay, VR5 ignored); each press toggles. Glides either way, so no click |
 | Knob 6 (VR6) | Tone: low-pass on the reverb, 800 Hz (dark) to 12 kHz (bright). As daisy-driver |
 | Toggle SW1 (3-position) | Type: hall (lever towards the USB-C ports) / plate (centre) / spring (away from them) |
-| Toggle SW3 | Effect on (lever away from the USB-C ports) / bypass. Bypass cuts the tail |
+| Footswitch FSW1 | Each press switches the effect on or off. Bypass cuts the tail |
+| Toggle SW3 | Moving it switches the effect on (lever away from the USB-C ports) or to bypass (towards them), whatever FSW1 did before. Its position decides at power-up |
 | Toggle SW2 | Local (lever away from the USB-C ports) / remote (towards them) |
 | LED1 (red) | Lit while the effect is on |
 | LED2 (RGB) | Type: blue hall, green plate, red spring (daisy-driver's colours for the same SW1 positions) |
@@ -72,7 +73,7 @@ Over USB serial on the kit's J7, SW2 on remote
 |---------|--------|
 | `id`, `mode`, `get`, `stream <hz>`, `cpu`, `help` | As in flowerbox |
 | `set <knob> <0..1>` | `level`, `mix`, `decay`, `tight`, `predelay` or `tone` |
-| `set fx on\|off` | Effect on / bypass (SW3's job in local mode) |
+| `set fx on\|off` | Effect on / bypass (FSW1's and SW3's job in local mode) |
 | `set type hall\|plate\|spring` | Reverb type (SW1's job in local mode) |
 | `set pre on\|off` | Pre-delay on (VR5 / `predelay` applies) or off (SW5's job in local mode) |
 
