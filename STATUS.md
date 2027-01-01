@@ -269,3 +269,8 @@ commit, what was tried and what happened, with links to the captures in
   `make test`: 48 passed, load 49.5%, no late blocks; results not saved. By hand in
   local mode (user, by 14:01): each press of FSW1 switches LED1. Not
   checked: a guitar, an amp, how switching sounds.
+- 2026-12-31 19:27, released 19:47: **1.1.0 released**. The `.bin` GitHub Actions
+  built, downloaded (checksums OK) and flashed over J7 (`make release-check`):
+  `id` reports `v1.1.0`, 48 passed, load 49.6%; results not
+  saved. Standard setup, no amp. Not checked: a guitar, an amp, the controls by
+  hand, flashing it from the Community Garden. Left on the board: lotus 2.0.0.
