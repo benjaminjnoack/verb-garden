@@ -28,11 +28,9 @@ inline float HeldGain(float g, float hold)
     return g * hold > most ? most : g * hold;
 }
 
-// Knob 0..1 -> corner frequency: dark at 0, mid at noon, bright at 1, on a
-// logarithmic scale on either side of noon.
-inline float DampingHz(float knob, float dark, float mid, float bright)
+// Knob 0..1 -> corner frequency: dark at 0, open at 1, on a logarithmic scale
+inline float DampingHz(float knob, float dark, float open)
 {
-    return knob < 0.5f ? dark * powf(mid / dark, 2.0f * knob)
-                       : mid * powf(bright / mid, 2.0f * knob - 1.0f);
+    return dark * powf(open / dark, knob);
 }
 } // namespace verb

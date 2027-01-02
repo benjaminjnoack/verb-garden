@@ -26,12 +26,11 @@ constexpr float kLfoHz  = 1.0f;
 
 // Tank damping: one-pole low-pass at this corner. The paper's 0.0005 is
 // almost no damping; a gentle roll-off keeps the tail from sounding
-// metallic. That is the damping knob (VR4) at noon. A pass through the tank
+// metallic. That is the damping knob (VR4) fully up. A pass through the tank
 // takes 0.36 s, so the corner has to go lower than the hall's to be heard.
 // VR5 (tone) still shapes the whole wet signal afterwards.
-constexpr float kDarkHz   = 1200.0f;
-constexpr float kDampHz   = 8000.0f;
-constexpr float kBrightHz = 20000.0f;
+constexpr float kDarkHz = 1200.0f;
+constexpr float kDampHz = 8000.0f;
 
 // Loop length of the tank: 672 + 4453 + 1800 + 3720 + 908 + 4217 + 2656
 // + 3163 = 21589 samples at 29761 Hz. The decay gain is applied four
@@ -68,13 +67,13 @@ void Plate::Init(float sample_rate)
     lfo_w_        = 2.0f * 3.14159265f * kLfoHz / sample_rate;
     excursion_    = kExcur;
     sample_rate_  = sample_rate;
-    SetDecay(2.0f, 0.5f);
+    SetDecay(2.0f, 1.0f);
 }
 
 void Plate::SetDecay(float seconds, float damping)
 {
     const float w = -2.0f * 3.14159265f / sample_rate_;
-    damp_ = expf(w * DampingHz(damping, kDarkHz, kDampHz, kBrightHz));
+    damp_ = expf(w * DampingHz(damping, kDarkHz, kDampHz));
     // Two decay gains for each low-pass, hence the square root
     const float hold = sqrtf(DampingGain(expf(w * kDampHz), sample_rate_)
                              / DampingGain(damp_, sample_rate_));

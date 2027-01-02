@@ -97,10 +97,9 @@ verb::Spring DTCM_MEM_SECTION spring;
 // reverbsc.cpp kReverbParams), and its junction is lossless, so each
 // pass through a line multiplies the tail by the feedback.
 constexpr float kHallLoopSeconds = 3018.0f / 48000.0f;
-// Damping inside the hall (VR4): the corner fully down, at noon and fully up
-constexpr float kHallDarkHz   = 2000.0f;
-constexpr float kHallLpHz     = 10000.0f;
-constexpr float kHallBrightHz = 20000.0f;
+// Damping inside the hall (VR4): the corner fully down and fully up
+constexpr float kHallDarkHz = 2000.0f;
+constexpr float kHallLpHz   = 10000.0f;
 
 // Type crossfade: each type's gain moves towards 1 (selected) or 0 at
 // this rate per sample: 20 ms at 48 kHz.
@@ -174,12 +173,13 @@ void SetParams(const Params& p)
     predelay_target = 1.0f + k[KNOB_PREDELAY] * kMaxPredelayMs * 48.0f;
 
     // VR3: decay, RT60 0.3 to 10 s on a log scale. VR4: damping, how much
-    // sooner the highs die away (damping.h): dark fully down, as in 1.1.0 at
-    // noon, bright fully up. Each type turns the two into its own loop gain
+    // sooner the highs die away (damping.h): dark fully down, as in 1.1.0 fully
+    // up. There is no more: brighter than that hardly changed anything
+    // (STATUS.md, 2027-01-01). Each type turns the two into its own loop gain
     // and low-pass.
     const float rt60    = 0.3f * powf(10.0f / 0.3f, k[KNOB_DECAY]);
     const float damping = k[KNOB_DAMPING];
-    const float hall_hz = verb::DampingHz(damping, kHallDarkHz, kHallLpHz, kHallBrightHz);
+    const float hall_hz = verb::DampingHz(damping, kHallDarkHz, kHallLpHz);
     const float hold    = verb::DampingGain(HallPole(kHallLpHz), 48000.0f)
                        / verb::DampingGain(HallPole(hall_hz), 48000.0f);
     const float fb = verb::HeldGain(powf(10.0f, -3.0f * kHallLoopSeconds / rt60), hold);

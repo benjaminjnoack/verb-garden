@@ -16,8 +16,7 @@ class Spring
 {
   public:
     void  Init(float sample_rate);
-    // RT60 in seconds, and the damping knob (0 dark, 0.5 and above as in
-    // 1.1.0)
+    // RT60 in seconds, and the damping knob (0 dark, 1 as in 1.1.0)
     void  SetDecay(float seconds, float damping);
     float Process(float in);
 

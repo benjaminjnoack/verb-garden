@@ -187,23 +187,22 @@ def test_decay(pedal, noise, check, kind, knob):
     check("rt60_s", rt60(noise.dev, 2.0 if knob else 1.0), want * 0.75, want * 1.3)
 
 
-# RT60 at 2-4 kHz with the decay at noon and the damping at 0, 0.5 and 1.
-# At noon and above the spring is the same.
-DAMPED_S = {"hall": (0.77, 1.62, 1.74), "plate": (1.27, 1.83, 1.89), "spring": (0.48, 1.23, 1.23)}
+# RT60 at 2-4 kHz with the decay at noon and the damping at 0, 0.5 and 1
+DAMPED_S = {"hall": (0.77, 1.22, 1.62), "plate": (1.27, 1.62, 1.83), "spring": (0.48, 1.05, 1.23)}
 
 
 @pytest.mark.parametrize("kind", TYPES)
 def test_damping(pedal, noise, check, kind):
     """Turned down, the highs die away sooner and the middle keeps its decay.
     The wanted times are from a simulation of effect.cpp (2027-01-01).
-    Two runs at the bench were within 12% of them."""
+    Two runs at the bench were within 8% of them."""
     pedal.set("type", kind)
     pedal.set("decay", 0.5)
     for knob, want in zip((0.0, 0.5, 1.0), DAMPED_S[kind]):
         pedal.set("damping", knob)
         noise.play(2000, 4000)
         time.sleep(1.5)
-        check(f"highs_{knob:g}_s", rt60(noise.dev, 0.8, (1900, 4100)), want * 0.7, want * 1.3)
+        check(f"highs_{knob:g}_s", rt60(noise.dev, 0.8, (1900, 4100)), want * 0.8, want * 1.2)
     pedal.set("damping", 0.0)
     noise.play(200, 1000)
     time.sleep(1.5)

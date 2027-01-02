@@ -19,7 +19,7 @@ The signal path is: tight → pre-delay → reverb → tone → mix with dry →
 | Knob 1 | Tight: cuts the bass going into the reverb, from 20 Hz (full bass) to 800 Hz. The dry guitar keeps its bass |
 | Knob 2 | Pre-delay, from none to 150 ms |
 | Knob 3 | Decay, 0.3 to 10 s |
-| Knob 4 | Damping: how much sooner the highs die away, from most (a dark tail) to least. In the spring nothing changes from noon up |
+| Knob 4 | Damping: how much sooner the highs die away, from most (a dark tail) to least |
 | Knob 5 | Tone: low-pass on the reverb, 800 Hz (dark) to 12 kHz (bright) |
 | Knob 6 | Mix: the volume of the reverb. Up to noon the dry guitar stays at full volume; from there it fades out, to reverb only fully up |
 | SW1 | Type: hall (lever towards the USB-C ports), plate (centre), spring (away from them) |

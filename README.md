@@ -32,7 +32,7 @@ keeps the tail and doesn't click.
 | Knob 1 (VR1) | Tight: high-pass into the reverb, 20 Hz (full bass) to 800 Hz. The dry guitar keeps its bass |
 | Knob 2 (VR2) | Pre-delay: none fully down, up to 150 ms. Glides when turned |
 | Knob 3 (VR3) | Decay: RT60 0.3 s to 10 s, log scale. The spring stops at about 5 s and the plate starts at about 0.6 s (measured at 200 Hz-1 kHz; higher notes die away sooner) |
-| Knob 4 (VR4) | Damping: how much sooner the highs die away. Fully down = most, a dark tail; fully up = least. In the spring nothing changes from noon up: it has no more highs to give |
+| Knob 4 (VR4) | Damping: how much sooner the highs die away. Fully down = most, a dark tail; fully up = least |
 | Knob 5 (VR5) | Tone: low-pass on the reverb, 800 Hz (dark) to 12 kHz (bright) |
 | Knob 6 (VR6) | Mix: the volume of the reverb. Fully down = dry. Up to noon the dry guitar stays as loud as in bypass while the reverb comes up; from noon on it fades out. Fully clockwise = reverb only |
 | Toggle SW1 (3-position) | Type: hall (lever towards the USB-C ports) / plate (centre) / spring (away from them) |
@@ -56,8 +56,8 @@ curtains. The seconds the decay knob promises hold for the middle
 | Damping | Hall | Plate | Spring |
 |---|---|---|---|
 | Fully down | 0.7 s | 1.3 s | 0.5 s |
-| Noon | 1.6 s | 1.8 s | 1.2 s |
-| Fully up | 1.7 s | 1.8 s | as at noon |
+| Noon | 1.2 s | 1.6 s | 1.1 s |
+| Fully up | 1.6 s | 1.8 s | 1.3 s |
 
 Connections: guitar into IN LEFT (J2); OUT LEFT (J3) and OUT RIGHT (J5)
 carry the same signal. 9 V centre-negative supply on the barrel jack.

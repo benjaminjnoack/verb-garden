@@ -32,8 +32,7 @@ constexpr float kCascadeSamples = 0.5f * Spring::kStages * 20.0f;
 constexpr float kMaxRt60 = 5.0f;
 constexpr float kMaxGain = 0.92f;
 // Damping (VR4) fully down: corner of a low-pass on what goes round again.
-// It opens up towards noon and is out of the loop from there on: the spring
-// can't be brighter, because kLpHz has to stay below the chirp's repeats.
+// It opens up as the knob goes up, and fully up it is out of the loop.
 constexpr float kDarkHz = 1500.0f;
 constexpr float kOpenHz = 20000.0f;
 // Output level: brings the spring's average steady-state gain over
@@ -78,13 +77,13 @@ void Spring::Init(float sample_rate)
     }
     k_           = 0;
     sample_rate_ = sample_rate;
-    SetDecay(2.0f, 0.5f);
+    SetDecay(2.0f, 1.0f);
 }
 
 void Spring::SetDecay(float seconds, float damping)
 {
-    // Falls to exactly 0 at noon, so there is no step there
-    const float corner = DampingHz(damping, kDarkHz, kOpenHz, kOpenHz);
+    // 0 with the knob fully up
+    const float corner = DampingHz(damping, kDarkHz, kOpenHz);
     const float open   = expf(-kTwoPi * kOpenHz / sample_rate_);
     damp_ = (expf(-kTwoPi * corner / sample_rate_) - open) / (1.0f - open);
     const float hold = 1.0f / DampingGain(damp_, sample_rate_);

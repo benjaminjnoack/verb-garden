@@ -20,9 +20,8 @@ version's release notes: write it for people who play the pedal
 
 ### Added
 
-- **Damping** on knob 4: how much sooner the highs die away than the rest. At
-  noon the tails are as before; lower is darker, higher is brighter. The
-  spring only gets darker.
+- **Damping** on knob 4: how much sooner the highs die away than the rest.
+  Fully up the tails are as before; turn it down for darker ones.
 
 ### Removed
 
