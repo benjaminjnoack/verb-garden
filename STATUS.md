@@ -321,3 +321,11 @@ commit, what was tried and what happened, with links to the captures in
   below noon on b0ddf77 is now at twice that on the knob. Simulated, the knob
   fully up gives 1.1.0's decay times and levels. Not checked: a guitar, an amp on
   this build. Left on the board: this, effect off.
+- 2027-01-02, by 08:11, user: asked for the release of 5618c33's firmware. Whether
+  and how it was played after the damping change was not stated.
+- 2027-01-02, released 08:18: **2.0.0 released** (flowerbox v0.2.0). The `.bin` GitHub
+  Actions built, downloaded (checksums OK) and flashed over J7 (`make
+  release-check`): `id` reports `v2.0.0`, 51 passed, load 50.575%, no late blocks;
+  results not saved. Standard setup, no amp. Not checked: this `.bin` with a
+  guitar or an amp, flashing it from the Community Garden. Left on the board:
+  2.0.0.
