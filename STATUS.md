@@ -310,3 +310,14 @@ commit, what was tried and what happened, with links to the captures in
     outlasted them, and the sample rate was too low. It now filters to the band.
   Not checked: a guitar, an amp, the controls by hand, clicks when turning
   damping, pre-delay or mix. Left on the board: this, effect off.
+- 2027-01-01, by 20:47, user, having played 9511ce6's firmware (b0ddf77's source;
+  where and with what settings not stated): **damping "doesn't really do much past
+  noon".**
+- 2027-01-01 20:47-20:51: **damping uses the whole knob, 1.1.0's sound fully up**
+  (5618c33, flashed over J7). Standard setup, no amp. `make test`: 51 passed,
+  no late blocks ([results](bench/2027-01-01-2051-test-results.csv), [manifest](bench/MANIFEST.md)).
+  Decay at noon, RT60 at 2-4 kHz with the knob at 0, 0.5 and 1, three runs: hall
+  0.7, 1.2, 1.5 to 1.6 s; plate 1.2 to 1.3, 1.6, 1.8; spring 0.5, 1.1, 1.3. A setting
+  below noon on b0ddf77 is now at twice that on the knob. Simulated, the knob
+  fully up gives 1.1.0's decay times and levels. Not checked: a guitar, an amp on
+  this build. Left on the board: this, effect off.
