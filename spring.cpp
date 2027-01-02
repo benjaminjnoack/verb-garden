@@ -1,5 +1,6 @@
 // Spring reverb (spring.h).
 #include "spring.h"
+#include "damping.h"
 #include <cmath>
 
 namespace verb
@@ -30,6 +31,11 @@ constexpr float kCascadeSamples = 0.5f * Spring::kStages * 20.0f;
 // Real tanks ring for a few seconds at most
 constexpr float kMaxRt60 = 5.0f;
 constexpr float kMaxGain = 0.92f;
+// Damping (VR4) fully down: corner of a low-pass on what goes round again.
+// It opens up towards noon and is out of the loop from there on: the spring
+// can't be brighter, because kLpHz has to stay below the chirp's repeats.
+constexpr float kDarkHz = 1500.0f;
+constexpr float kOpenHz = 20000.0f;
 // Output level: brings the spring's average steady-state gain over
 // 100 Hz-4 kHz (log-spaced sines) to the hall's, -1.3 dB at RT60 1.7 s
 // (host simulation, 2026-12-15).
@@ -61,6 +67,7 @@ void Spring::Init(float sample_rate)
         s.line.Clear();
         s.diff.Clear();
         s.fb       = 0.0f;
+        s.damped   = 0.0f;
         s.lp1      = lp;
         s.lp2      = lp;
         s.delay    = kDelay[n];
@@ -69,26 +76,32 @@ void Spring::Init(float sample_rate)
         s.lfo_c    = 1.0f;
         s.lfo_w    = kTwoPi * kRate[n] / sample_rate;
     }
-    k_ = 0;
-    SetRt60(2.0f);
+    k_           = 0;
+    sample_rate_ = sample_rate;
+    SetDecay(2.0f, 0.5f);
 }
 
-void Spring::SetRt60(float seconds)
+void Spring::SetDecay(float seconds, float damping)
 {
+    // Falls to exactly 0 at noon, so there is no step there
+    const float corner = DampingHz(damping, kDarkHz, kOpenHz, kOpenHz);
+    const float open   = expf(-kTwoPi * kOpenHz / sample_rate_);
+    damp_ = (expf(-kTwoPi * corner / sample_rate_) - open) / (1.0f - open);
+    const float hold = 1.0f / DampingGain(damp_, sample_rate_);
     if(seconds > kMaxRt60)
         seconds = kMaxRt60;
     for(int n = 0; n < kLoops; n++)
     {
         Loop&       s      = loops_[n];
         const float loop_s = (s.delay + s.diff_len + kCascadeSamples) / 48000.0f;
-        float       g      = powf(10.0f, -3.0f * loop_s / seconds);
+        float       g      = HeldGain(powf(10.0f, -3.0f * loop_s / seconds), hold);
         s.gain             = g > kMaxGain ? kMaxGain : g;
     }
 }
 
 float Spring::Run(Loop& s, float in)
 {
-    float x = in + s.gain * s.fb;
+    float x = in + s.gain * s.damped;
     for(int i = 0; i < kStages; i++)
     {
         const float wd = s.ap[i][k_];
@@ -102,6 +115,7 @@ float Spring::Run(Loop& s, float in)
     s.line.Write(x);
     const float d = s.diff.Process(delayed, kDiffGain, s.diff_len);
     s.fb          = s.lp2.Process(s.lp1.Process(d));
+    s.damped      = s.fb + damp_ * (s.damped - s.fb);
     return s.fb;
 }
 

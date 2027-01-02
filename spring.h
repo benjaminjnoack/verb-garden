@@ -16,7 +16,9 @@ class Spring
 {
   public:
     void  Init(float sample_rate);
-    void  SetRt60(float seconds);
+    // RT60 in seconds, and the damping knob (0 dark, 0.5 and above as in
+    // 1.1.0)
+    void  SetDecay(float seconds, float damping);
     float Process(float in);
 
     // Allpasses per spring and their stretch K (each is
@@ -46,7 +48,8 @@ class Spring
         float              ap[kStages][kStretch]; // allpass states
         Line<kMaxDelay>    line;                  // loop delay
         Allpass<kDiffLen>  diff;                  // diffusion in the loop
-        float              fb;                    // fed back
+        float              fb;                    // out of the loop
+        float              damped;                // fed back
         float              gain;                  // loop gain from RT60
         float              delay;                 // centre delay, samples
         float              diff_len;              // diffuser delay used
@@ -57,6 +60,8 @@ class Spring
     float Run(Loop& s, float in);
 
     Loop loops_[kLoops];
+    float damp_; // one-pole low-pass in the feedback; 0: none
+    float sample_rate_;
     int  k_; // shared position in the stretched allpasses
 };
 } // namespace verb

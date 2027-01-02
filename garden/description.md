@@ -10,29 +10,28 @@ All three run all the time on the same input, and the toggle crossfades between 
 - **Plate:** Jon Dattorro's figure-of-eight plate, from "Effect Design, Part 1" (JAES, 1997).
 - **Spring:** a simplified version of the model in "Parametric Spring Reverberation Effect" by Välimäki, Parker and Abel (JAES, 2010). Three loops of stretched allpass filters spread each note out in time to give the spring's chirp.
 
-The signal path is: tight → pre-delay → reverb → tone → mix with dry → level → limiter.
+The signal path is: tight → pre-delay → reverb → tone → mix with dry → limiter. The knobs are in the same order.
 
 ## Controls
 
 | Control | What it does |
 |---------|--------------|
-| Knob 1 | Level: silent fully down, same level as the dry guitar at noon, +12 dB fully up |
-| Knob 2 | Mix, from dry to reverb only |
+| Knob 1 | Tight: cuts the bass going into the reverb, from 20 Hz (full bass) to 800 Hz. The dry guitar keeps its bass |
+| Knob 2 | Pre-delay, from none to 150 ms |
 | Knob 3 | Decay, 0.3 to 10 s |
-| Knob 4 | Tight: cuts bass going into the reverb, 20 to 800 Hz |
-| Knob 5 | Pre-delay, 0 to 150 ms, when switched on with SW5 |
-| Knob 6 | Tone: low-pass on the reverb, 800 Hz (dark) to 12 kHz (bright) |
+| Knob 4 | Damping: how much sooner the highs die away, from most (a dark tail) to least. In the spring nothing changes from noon up |
+| Knob 5 | Tone: low-pass on the reverb, 800 Hz (dark) to 12 kHz (bright) |
+| Knob 6 | Mix: the volume of the reverb. Up to noon the dry guitar stays at full volume; from there it fades out, to reverb only fully up |
 | SW1 | Type: hall (lever towards the USB-C ports), plate (centre), spring (away from them) |
 | SW2 | Local control (lever away from the USB-C ports) or remote control over USB (towards them) |
 | Footswitch 1 | Each press switches the effect on or off |
 | SW3 | Moving it switches the effect on (lever away from the USB-C ports) or to bypass (towards them). Its position decides at power-up |
-| SW5 | Pre-delay on/off |
 | LED1 | Lit while the effect is on |
 | LED2 | Type: blue for hall, green for plate, red for spring |
 
-The level knob works as soon as the pedal starts. Pre-delay is off at power-up, so knob 5 does nothing until you press SW5.
+Damping and tone both darken the reverb. Tone does it from the first moment; damping starts bright and lets the highs die away sooner, like a room with curtains.
 
-The limiter leaves the output alone up to 1 V peak and holds it to about 1.5 V. Loud playing into a long decay can reach it: turn the level down if you hear it.
+The limiter leaves the output alone up to 1 V peak and holds it to about 1.5 V. Loud playing into a long decay can reach it: turn the mix or the decay down if you hear it.
 
 **Keep the amp off while powering, restarting or flashing the pedal:** flashing daisy-driver, which shares this pedal's base, was measured to send short bursts near full scale to the output, and powering up may do the same.
 
@@ -99,7 +98,7 @@ The repository includes the bench tests behind these numbers and a dated log of 
 
 ## Built on flowerbox
 
-verb-garden is built on [flowerbox](https://github.com/benjaminjnoack/flowerbox), a shared base for Seed3 pedal programs that handles the hardware, audio and remote control. The effect itself is a few small C++ files. Its level, tight and tone controls and its LED colours follow [daisy-driver](https://github.com/benjaminjnoack/daisy-driver), another pedal on the same base.
+verb-garden is built on [flowerbox](https://github.com/benjaminjnoack/flowerbox), a shared base for Seed3 pedal programs that handles the hardware, audio and remote control. The effect itself is a few small C++ files. Its LED colours follow [daisy-driver](https://github.com/benjaminjnoack/daisy-driver), another pedal on the same base.
 
 ## License
 

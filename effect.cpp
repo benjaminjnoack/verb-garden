@@ -1,11 +1,12 @@
 // verb-garden: a mono reverb with three types on SW1: hall, plate and
-// spring. The interface is flowerbox/core/effect.h. Its controls follow
-// daisy-driver's: VR1 level, VR2 mix, VR4 tight, VR6 tone, LED2
-// showing SW1's position in the same colours.
+// spring. The interface is flowerbox/core/effect.h. The knobs are in
+// perennial's order, that of the signal chain, VR1 to VR6: tight, pre-delay,
+// decay, damping, tone, mix. LED2 shows SW1's position in daisy-driver's
+// colours.
 //
 // Signal chain:
 //   guitar -> tight -> pre-delay -> hall | plate | spring -> tone
-//   -> mix with dry -> level -> limiter
+//   -> mix with dry -> limiter
 // All three reverbs run all the time on the same input; SW1 chooses which
 // one is heard, with a 20 ms crossfade, so switching type keeps the tail
 // of what was just played and doesn't click.
@@ -19,6 +20,7 @@
 #include "effect.h"
 #include "daisysp.h"
 #include "pedal_devkit.h"
+#include "damping.h"
 #include "plate.h"
 #include "spring.h"
 #include <cmath>
@@ -29,16 +31,16 @@ using namespace daisysp;
 namespace effect
 {
 const char* const kKnobNames[kNumKnobs]
-    = {"level", "mix", "decay", "tight", "predelay", "tone"};
+    = {"tight", "predelay", "decay", "damping", "tone", "mix"};
 
 enum Knob
 {
-    KNOB_LEVEL,    // VR1, pot[0]
-    KNOB_MIX,      // VR2, pot[1]
+    KNOB_TIGHT,    // VR1, pot[0]
+    KNOB_PREDELAY, // VR2, pot[1]
     KNOB_DECAY,    // VR3, pot[2]
-    KNOB_TIGHT,    // VR4, pot[3]
-    KNOB_PREDELAY, // VR5, pot[4]
-    KNOB_TONE,     // VR6, pot[5]
+    KNOB_DAMPING,  // VR4, pot[3]
+    KNOB_TONE,     // VR5, pot[4]
+    KNOB_MIX,      // VR6, pot[5]
 };
 
 // Settings (flowerbox/core/effect.h), in Params::setting order:
@@ -47,20 +49,13 @@ enum Knob
 //         them (flowerbox/core/effect.h, Source::kSw1): hall with the
 //         lever towards the USB-C ports, spring away from them
 //         (flowerbox/docs/pedal-kit.md "Controls in firmware").
-//   pre:  SW5, whether VR5 (pre-delay) is used. Off after reset: no
-//         pre-delay and VR5 does nothing. Each press of SW5 toggles it;
-//         switching it either way glides (kPredelaySlew), so it doesn't
-//         click.
 enum SettingIndex
 {
     SET_TYPE,
-    SET_PRE,
 };
 const char* const kTypeNames[] = {"hall", "plate", "spring", nullptr};
-const char* const kOnOff[]     = {"off", "on", nullptr};
 const Setting     kSettings[]  = {
     {"type", Source::kSw1, kTypeNames, 1},
-    {"pre", Source::kSw5, kOnOff, 0},
     {},
 };
 
@@ -73,9 +68,9 @@ constexpr int kNumTypes = 3;
 constexpr float kMaxPredelayMs = 150.0f;
 // 29 KB, in the SDRAM (see below); Init clears it.
 DelayLine<float, 7210> DSY_SDRAM_BSS predelay;
-float predelay_target  = 1.0f; // samples, from VR5
+float predelay_target  = 1.0f; // samples, from VR2
 float predelay_samples = 1.0f; // smoothed, per sample
-// Per-sample slew of the pre-delay time, so turning VR5 glides instead
+// Per-sample slew of the pre-delay time, so turning VR2 glides instead
 // of clicking (time constant about 20 ms)
 constexpr float kPredelaySlew = 0.001f;
 
@@ -102,8 +97,10 @@ verb::Spring DTCM_MEM_SECTION spring;
 // reverbsc.cpp kReverbParams), and its junction is lossless, so each
 // pass through a line multiplies the tail by the feedback.
 constexpr float kHallLoopSeconds = 3018.0f / 48000.0f;
-// Damping inside the hall, fixed; VR6 is the user's tone control.
-constexpr float kHallLpHz = 10000.0f;
+// Damping inside the hall (VR4): the corner fully down, at noon and fully up
+constexpr float kHallDarkHz   = 2000.0f;
+constexpr float kHallLpHz     = 10000.0f;
+constexpr float kHallBrightHz = 20000.0f;
 
 // Type crossfade: each type's gain moves towards 1 (selected) or 0 at
 // this rate per sample: 20 ms at 48 kHz.
@@ -122,11 +119,17 @@ constexpr float kFullScaleVolts = 2.94f;
 constexpr float kLevelKnee      = 1.0f / kFullScaleVolts;
 constexpr float kLevelMax       = 1.5f / kFullScaleVolts;
 
-float level    = 1.0f; // output level (VR1)
-float dry_gain = 1.0f; // equal-power mix (VR2)
+float dry_gain = 1.0f; // mix (VR6)
 float wet_gain = 0.0f;
 ATone tight;           // high-pass into the reverbs
 Tone  tone;            // low-pass on the wet signal
+
+// The coefficient p of ReverbSc's low-pass (reverbsc.cpp, damp_fact)
+float HallPole(float hz)
+{
+    const float b = 2.0f - cosf(TWOPI_F * hz / 48000.0f);
+    return b - sqrtf(b * b - 1.0f);
+}
 
 // Knob 0..1 -> frequency on a logarithmic scale from lo to hi Hz
 float KnobToFreq(float knob, float lo, float hi)
@@ -161,41 +164,39 @@ void SetParams(const Params& p)
 {
     const float* k = p.knob;
 
-    // VR1: level, a square law: silent fully down, 0 dB at noon, +12 dB
-    // fully up, as on daisy-driver.
-    level = 4.0f * k[KNOB_LEVEL] * k[KNOB_LEVEL];
-
-    // VR2: mix, equal-power. The reverb tail is not in phase with the dry
-    // signal, so a linear crossfade (daisy-driver's) would dip in the
-    // middle. Computed here rather than with CrossFade's CPOW curve, which
-    // calls sinf twice per sample (Source/Dynamics/crossfade.cpp).
-    const float mix_angle = k[KNOB_MIX] * HALFPI_F;
-    dry_gain              = cosf(mix_angle);
-    wet_gain              = sinf(mix_angle);
-
-    // VR3: decay, RT60 0.3 to 10 s on a log scale. Each type turns the
-    // RT60 into its own loop gain.
-    const float rt60 = 0.3f * powf(10.0f / 0.3f, k[KNOB_DECAY]);
-    const float fb   = powf(10.0f, -3.0f * kHallLoopSeconds / rt60);
-    hall.SetFeedback(fb > 0.98f ? 0.98f : fb);
-    plate.SetRt60(rt60);
-    spring.SetRt60(rt60);
-
-    // VR4: tight. Fully down = full bass (20 Hz), fully clockwise = 800 Hz.
+    // VR1: tight. Fully down = full bass (20 Hz), fully clockwise = 800 Hz.
     // ATone::SetFreq takes a non-const reference (DaisySP-LGPL
     // Source/Filters/atone.h:38), hence the variable.
     float tight_hz = KnobToFreq(k[KNOB_TIGHT], 20.0f, 800.0f);
     tight.SetFreq(tight_hz);
 
-    // VR5: pre-delay, 0 to 150 ms, linear, only while SW5 has turned it
-    // on; otherwise none whatever VR5 reads.
-    if(p.setting[SET_PRE] == 1)
-        predelay_target = 1.0f + k[KNOB_PREDELAY] * kMaxPredelayMs * 48.0f;
-    else
-        predelay_target = 1.0f;
+    // VR2: pre-delay, 0 to 150 ms, linear.
+    predelay_target = 1.0f + k[KNOB_PREDELAY] * kMaxPredelayMs * 48.0f;
 
-    // VR6: tone. Fully down = dark (800 Hz), fully clockwise = bright (12 kHz).
+    // VR3: decay, RT60 0.3 to 10 s on a log scale. VR4: damping, how much
+    // sooner the highs die away (damping.h): dark fully down, as in 1.1.0 at
+    // noon, bright fully up. Each type turns the two into its own loop gain
+    // and low-pass.
+    const float rt60    = 0.3f * powf(10.0f / 0.3f, k[KNOB_DECAY]);
+    const float damping = k[KNOB_DAMPING];
+    const float hall_hz = verb::DampingHz(damping, kHallDarkHz, kHallLpHz, kHallBrightHz);
+    const float hold    = verb::DampingGain(HallPole(kHallLpHz), 48000.0f)
+                       / verb::DampingGain(HallPole(hall_hz), 48000.0f);
+    const float fb = verb::HeldGain(powf(10.0f, -3.0f * kHallLoopSeconds / rt60), hold);
+    hall.SetFeedback(fb > 0.98f ? 0.98f : fb);
+    hall.SetLpFreq(hall_hz);
+    plate.SetDecay(rt60, damping);
+    spring.SetDecay(rt60, damping);
+
+    // VR5: tone. Fully down = dark (800 Hz), fully clockwise = bright (12 kHz).
     tone.SetFreq(KnobToFreq(k[KNOB_TONE], 800.0f, 12000.0f));
+
+    // VR6: mix, the volume of the reverb, as on perennial. Up to noon the dry
+    // signal stays at 0 dB and the reverb comes up to 0 dB; from there the
+    // dry signal fades out.
+    const float m = 2.0f * k[KNOB_MIX];
+    dry_gain      = fminf(2.0f - m, 1.0f);
+    wet_gain      = fminf(m, 1.0f);
 
     type = p.setting[SET_TYPE];
 }
@@ -223,7 +224,7 @@ float Process(float in)
     }
     wet = tone.Process(wet);
 
-    return Limit((dry_gain * in + wet_gain * wet) * level);
+    return Limit(dry_gain * in + wet_gain * wet);
 }
 
 // The hall, plate and pre-delay work on the SDRAM, and one burst of that per

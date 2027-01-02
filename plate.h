@@ -15,8 +15,9 @@ class Plate
 {
   public:
     void  Init(float sample_rate);
-    // RT60 in seconds: sets the tank's decay gain.
-    void  SetRt60(float seconds);
+    // RT60 in seconds, and the damping knob (0 dark, 0.5 as in 1.1.0, 1
+    // bright): set the tank's decay gain and low-pass.
+    void  SetDecay(float seconds, float damping);
     float Process(float in);
 
   private:
@@ -45,5 +46,6 @@ class Plate
     float lfo_c_;
     float lfo_w_;
     float excursion_;
+    float sample_rate_;
 };
 } // namespace verb

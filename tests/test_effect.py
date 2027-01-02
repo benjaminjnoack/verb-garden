@@ -87,8 +87,8 @@ def capture(dev, seconds):
 def test_loudness(pedal, noise, check, kind):
     """The types are equally loud: designed for -1.3 dB against bypass, on
     average over 100 Hz-4 kHz at half decay (aa06967), and measured at -0.7
-    to -1.7. The mix is equal-power, so halfway the powers of dry and reverb
-    add up."""
+    to -1.7. With the mix at noon both are at full volume, so the powers of
+    dry and reverb add up."""
     pedal.set("type", kind)
     pedal.set("decay", 0.5)
     noise.play()
@@ -100,7 +100,7 @@ def test_loudness(pedal, noise, check, kind):
     half = noise.power(settle=0.3, captures=captures).sum()
     dry = dry_power(pedal, noise).sum()
     check("reverb_db", db(wet / dry), -2.3, -0.1)
-    check("half_mix_db", db(half / dry) - db((1 + wet / dry) / 2), -1.2, 1.2)
+    check("half_mix_db", db(half / dry) - db(1 + wet / dry), -1.2, 1.2)
 
 
 # Bursts repeat every 0.82 s, the length of one capture at 10 kHz.
@@ -147,11 +147,19 @@ def test_character(pedal, bench, noise, check, kind):
 
 # ------------------------------------------------------------------- decay
 
-def rt60(dev, seconds):
+def rt60(dev, seconds, band=None):
     """Stop W1 and fit the slope of the level, in 40 ms steps, down to 10 dB
-    above the noise: seconds to fall by 60 dB."""
+    above the noise: seconds to fall by 60 dB. `band` (lo, hi in Hz) leaves
+    out the rest, such as the low thump of stopping W1, which outlasts damped
+    highs."""
     dev.tone_off()
     x, fs = capture(dev, seconds)
+    if band:
+        assert fs > 2 * band[1]
+        spectrum = np.fft.rfft(x)
+        f = np.fft.rfftfreq(len(x), 1 / fs)
+        spectrum[(f < band[0]) | (f > band[1])] = 0
+        x = np.fft.irfft(spectrum, len(x))
     w = int(0.04 * fs)
     level = db(np.mean(x[:len(x) // w * w].reshape(-1, w) ** 2, axis=1) + 1e-12)
     quiet = np.nonzero(level < -58)[0]
@@ -172,12 +180,34 @@ def test_decay(pedal, noise, check, kind, knob):
     """RT60 at 200 Hz-1 kHz, below the damping in the loops."""
     pedal.set("type", kind)
     pedal.set("decay", knob)
-    if knob == 1.0:  # down 6.2 dB: built up this long, it can reach the limiter
-        pedal.set("level", 0.35)
-    noise.play(200, 1000)
+    # Down 6 dB at the longest: built up that long, it can reach the limiter
+    noise.play(200, 1000, amp=0.25 if knob == 1.0 else 0.5)
     time.sleep(0.6 + 1.9 * knob)
     want = RT60_S[kind][knob]
     check("rt60_s", rt60(noise.dev, 2.0 if knob else 1.0), want * 0.75, want * 1.3)
+
+
+# RT60 at 2-4 kHz with the decay at noon and the damping at 0, 0.5 and 1.
+# At noon and above the spring is the same.
+DAMPED_S = {"hall": (0.77, 1.62, 1.74), "plate": (1.27, 1.83, 1.89), "spring": (0.48, 1.23, 1.23)}
+
+
+@pytest.mark.parametrize("kind", TYPES)
+def test_damping(pedal, noise, check, kind):
+    """Turned down, the highs die away sooner and the middle keeps its decay.
+    The wanted times are from a simulation of effect.cpp (2027-01-01).
+    Two runs at the bench were within 12% of them."""
+    pedal.set("type", kind)
+    pedal.set("decay", 0.5)
+    for knob, want in zip((0.0, 0.5, 1.0), DAMPED_S[kind]):
+        pedal.set("damping", knob)
+        noise.play(2000, 4000)
+        time.sleep(1.5)
+        check(f"highs_{knob:g}_s", rt60(noise.dev, 0.8, (1900, 4100)), want * 0.7, want * 1.3)
+    pedal.set("damping", 0.0)
+    noise.play(200, 1000)
+    time.sleep(1.5)
+    check("middle_0_s", rt60(noise.dev, 2.0), 1.73 * 0.75, 1.73 * 1.3)
 
 
 def test_tail(pedal, noise, check):
@@ -204,8 +234,7 @@ def test_tail(pedal, noise, check):
 # ------------------------------------------------------- the other controls
 
 def test_predelay(pedal, bench, check):
-    """The plate answers 0 to 150 ms later with the pre-delay on; off, the
-    knob does nothing."""
+    """The plate answers 0 to 150 ms later."""
     pedal.set("mix", 0.5)
 
     def answer(knob):
@@ -221,10 +250,8 @@ def test_predelay(pedal, bench, check):
         lag = int(np.argmax(match))
         return 0.1 * (lag - len(env) if lag > len(env) // 2 else lag)
 
-    check("off_ms", later_ms(answer(1.0)), -2, 2)
-    pedal.set("pre", "on")
     for knob in (0.0, 0.5, 1.0):
-        check(f"on_{knob:g}_ms", later_ms(answer(knob)), 150 * knob - 2, 150 * knob + 2)
+        check(f"{knob:g}_ms", later_ms(answer(knob)), 150 * knob - 2, 150 * knob + 2)
 
 
 def coefficient(hz):
@@ -273,40 +300,40 @@ def test_dry(pedal, bench, check):
     check("thd_pct", on["thd"] * 100, *BYPASS_THD_PCT)
 
 
-def test_level_knob(pedal, bench, check):
-    """The level knob follows its square law, 0 dB at noon, and at full
-    level normal playing (0.6 V) is still below the limiter. At 0.25 the
-    tone is only 38 mV, where bypass itself reads 0.39-0.42 % THD
-    (daisy-driver, 2026-12-26), hence the wider limit."""
-    pedal.set("mix", 0.0)
-    pedal.set("fx", "off")
-    bypass = bench.tone()["gain_db"]
-    pedal.set("fx", "on")
-    for level, want, thd in ((0.25, -12.04, 0.6), (0.5, 0, 0.15), (1.0, 12.04, 0.15)):
-        pedal.set("level", level)
-        r = bench.tone()
-        check(f"{level:g}_db", r["gain_db"] - bypass, want - 0.1, want + 0.1)
-        check(f"{level:g}_thd_pct", r["thd"] * 100, 0, thd)
-
-
-@pytest.mark.parametrize("mix", [0.0, 1.0])
-def test_level_down_is_silent(pedal, bench, check, mix):
+@pytest.mark.parametrize("mix,dry,wet", [(0.25, 1, 0.5), (0.75, 0.5, 1)])
+def test_mix(pedal, noise, check, mix, dry, wet):
+    """Up to noon the dry signal stays as in bypass and the reverb comes up;
+    from there the dry signal fades out. The powers add up. Noon itself is in
+    test_loudness."""
+    pedal.set("decay", 0.5)
+    noise.play()
+    reverb = noise.power(settle=1.5).sum()
     pedal.set("mix", mix)
-    pedal.set("level", 0.0)
-    check("rms_v", bench.tone()["rms_ac"], 0, 0.002)
+    both = noise.power(settle=0.3).sum()
+    bypass = dry_power(pedal, noise).sum()
+    check("error_db", db(both / (dry ** 2 * bypass + wet ** 2 * reverb)), -0.9, 0.9)
 
 
-def test_level_is_limited(pedal, bench, check):
-    """A 1.3 V input with the level full up: the limiter flattens the output
-    at 1.5 V (1.53 at J3 with the leads' +0.2 dB), so its rms can't pass
-    that. The peak can: the codec's filter overshoots sharp edges, on
-    daisy-driver to 0.84 V from a 0.6 V limit (2026-12-26). Dry only, as a
-    steady tone's level in the reverb is not predictable."""
+def test_dry_at_noon(pedal, bench, check):
+    """With the mix at noon the note itself is as loud as in bypass: the burst
+    is over before the hall answers."""
+    pedal.set("type", "hall")
+    pedal.set("fx", "off")
+    bypass = burst_response(bench.dev).max()
+    pedal.set("fx", "on")
+    pedal.set("mix", 0.5)
+    check("dry", burst_response(bench.dev).max() / bypass, 0.95, 1.05)
+
+
+def test_output_is_limited(pedal, bench, check):
+    """A 2.5 V input, dry: the limiter flattens the output at 1.5 V (1.53 at
+    J3 with the leads' +0.2 dB), so its rms can't pass that. The peak can: the
+    codec's filter overshoots sharp edges, on daisy-driver to 0.84 V from a
+    0.6 V limit (2026-12-26)."""
     pedal.set("mix", 0.0)
-    pedal.set("level", 1.0)
-    r = bench.tone(amp=1.3)
-    check("peak_v", max(abs(r["pk_pos"]), abs(r["pk_neg"])), 1.0, 2.3)
-    check("rms_v", r["rms_ac"], 0.7, 1.57)
+    r = bench.tone(amp=2.5)
+    check("peak_v", max(abs(r["pk_pos"]), abs(r["pk_neg"])), 1.4, 2.3)
+    check("rms_v", r["rms_ac"], 1.1, 1.57)
 
 
 # ----------------------------------------------------------- noise and load
@@ -316,7 +343,6 @@ def test_silence(pedal, bench, check, kind):
     """Nothing builds up without input at the longest decay, and the SDRAM
     the delay lines are in adds nothing."""
     pedal.set("type", kind)
-    pedal.set("pre", "on")
     bench.dev.tone_off()
     time.sleep(1.5)  # empties the reverbs, at the baseline's shortest decay
     pedal.set("decay", 1.0)

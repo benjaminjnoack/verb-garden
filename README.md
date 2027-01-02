@@ -5,13 +5,14 @@
 A mono guitar reverb for the Daisy
 [Seed3](https://daisy.audio/products/seed3) in the
 [Seed3 Pedal dev kit](https://daisy.audio/products/seed3-development-kit-pedal), with
-three types on SW1: **hall**, **plate** and **spring**. Its controls follow
-[daisy-driver](https://github.com/benjaminjnoack/daisy-driver)'s: the same
-level, mix, tight and tone, and LED2 shows SW1's position in the same
-colours. Started from flowerbox a466565 on 2026-12-15.
+three types on SW1: **hall**, **plate** and **spring**. Its knobs are in the
+order of the signal chain, as on
+[perennial](https://github.com/benjaminjnoack/perennial) and
+[lotus](https://github.com/benjaminjnoack/lotus), and LED2 shows SW1's position
+in [daisy-driver](https://github.com/benjaminjnoack/daisy-driver)'s colours. Started from flowerbox a466565 on 2026-12-15.
 
 Chain: tight → pre-delay → hall | plate | spring → tone → mix with dry →
-level → limiter. All three reverbs run all the time on the same input and
+limiter. All three reverbs run all the time on the same input and
 SW1 picks which one is heard, with a 20 ms crossfade, so switching type
 keeps the tail and doesn't click.
 
@@ -28,13 +29,12 @@ keeps the tail and doesn't click.
 
 | Control | Function |
 |---------|----------|
-| Knob 1 (VR1) | Level while the effect is on, dry and reverb together: silent fully down, 0 dB at noon, +12 dB fully up. The output is clean up to 1.0 V peak and limited to 1.5 V. It works as soon as the pedal starts. As daisy-driver, with a higher limit |
-| Knob 2 (VR2) | Mix: fully down = dry, fully clockwise = reverb only. Equal-power (the tail isn't in phase with the dry signal, so daisy-driver's linear mix would dip in the middle) |
+| Knob 1 (VR1) | Tight: high-pass into the reverb, 20 Hz (full bass) to 800 Hz. The dry guitar keeps its bass |
+| Knob 2 (VR2) | Pre-delay: none fully down, up to 150 ms. Glides when turned |
 | Knob 3 (VR3) | Decay: RT60 0.3 s to 10 s, log scale. The spring stops at about 5 s and the plate starts at about 0.6 s (measured at 200 Hz-1 kHz; higher notes die away sooner) |
-| Knob 4 (VR4) | Tight: high-pass into the reverb, 20 Hz (full bass) to 800 Hz. As daisy-driver |
-| Knob 5 (VR5) | Pre-delay: 0 to 150 ms, glides when turned. Only while pre-delay is on (SW5); otherwise none |
-| Button SW5 | Pre-delay on/off: off after reset (no pre-delay, VR5 ignored); each press toggles. Glides either way, so no click |
-| Knob 6 (VR6) | Tone: low-pass on the reverb, 800 Hz (dark) to 12 kHz (bright). As daisy-driver |
+| Knob 4 (VR4) | Damping: how much sooner the highs die away. Fully down = most, a dark tail; fully up = least. In the spring nothing changes from noon up: it has no more highs to give |
+| Knob 5 (VR5) | Tone: low-pass on the reverb, 800 Hz (dark) to 12 kHz (bright) |
+| Knob 6 (VR6) | Mix: the volume of the reverb. Fully down = dry. Up to noon the dry guitar stays as loud as in bypass while the reverb comes up; from noon on it fades out. Fully clockwise = reverb only |
 | Toggle SW1 (3-position) | Type: hall (lever towards the USB-C ports) / plate (centre) / spring (away from them) |
 | Footswitch FSW1 | Each press switches the effect on or off. Bypass cuts the tail |
 | Toggle SW3 | Moving it switches the effect on (lever away from the USB-C ports) or to bypass (towards them), whatever FSW1 did before. Its position decides at power-up |
@@ -42,6 +42,22 @@ keeps the tail and doesn't click.
 | LED1 (red) | Lit while the effect is on |
 | LED2 (RGB) | Type: blue hall, green plate, red spring (daisy-driver's colours for the same SW1 positions) |
 | Seed3 user LED (on the module) | Remote-control traffic |
+
+There is no level knob: the dry guitar is as loud as in bypass up to noon on
+the mix, and the mix sets the volume of the reverb. The output is clean up to
+1.0 V peak and limited to 1.5 V, which loud playing into a long decay can
+reach.
+
+**Damping or tone?** Tone darkens the whole reverb from its first moment.
+Damping starts bright and lets the highs die away sooner, like a room with
+curtains. The seconds the decay knob promises hold for the middle
+(`damping.h`). Measured with the decay at noon, 2 to 4 kHz dies away in:
+
+| Damping | Hall | Plate | Spring |
+|---|---|---|---|
+| Fully down | 0.7 s | 1.3 s | 0.5 s |
+| Noon | 1.6 s | 1.8 s | 1.2 s |
+| Fully up | 1.7 s | 1.8 s | as at noon |
 
 Connections: guitar into IN LEFT (J2); OUT LEFT (J3) and OUT RIGHT (J5)
 carry the same signal. 9 V centre-negative supply on the barrel jack.
@@ -72,10 +88,9 @@ Over USB serial on the kit's J7, SW2 on remote
 | Command | Effect |
 |---------|--------|
 | `id`, `mode`, `get`, `stream <hz>`, `cpu`, `help` | As in flowerbox |
-| `set <knob> <0..1>` | `level`, `mix`, `decay`, `tight`, `predelay` or `tone` |
+| `set <knob> <0..1>` | `tight`, `predelay`, `decay`, `damping`, `tone` or `mix` |
 | `set fx on\|off` | Effect on / bypass (FSW1's and SW3's job in local mode) |
 | `set type hall\|plate\|spring` | Reverb type (SW1's job in local mode) |
-| `set pre on\|off` | Pre-delay on (VR5 / `predelay` applies) or off (SW5's job in local mode) |
 
 ```sh
 .venv/bin/python flowerbox/tools/bench/pedal_remote.py get
@@ -131,17 +146,18 @@ newer flowerbox: `flowerbox/tools/update.sh`.
 `make test` needs the bench setup and SW2 on remote
 ([flowerbox/docs/testing.md](https://github.com/benjaminjnoack/flowerbox/blob/main/docs/testing.md)) and takes about two
 minutes. Besides the tests every pedal shares, it checks each type's
-loudness, decay times and character, the pre-delay, mix, the level knob
-and its limit, tight and tone, that tails survive a type change, the noise
+loudness, decay times and character, the pre-delay, damping, mix, the
+limiter, tight and tone, that tails survive a type change, the noise
 and the CPU load.
 
 ## Layout
 
 | Path | What |
 |------|------|
-| `effect.cpp` | Knob names, the `type` and `pre` settings, the chain, LED2 in `UpdateUi` |
+| `effect.cpp` | Knob names, the `type` setting, the chain, LED2 in `UpdateUi` |
 | `plate.cpp`, `plate.h` | Dattorro plate |
 | `spring.cpp`, `spring.h` | Spring model |
+| `damping.h` | The damping knob's corner and what it does to the loop gain |
 | `delay.h` | Delay line and allpass used by both |
 | `Makefile` | `TARGET`, the LGPL flag, the extra sources; includes `flowerbox/pedal.mk` |
 | `flowerbox/` | flowerbox, pinned |
@@ -157,13 +173,13 @@ Both heard by the user on 2026-12-26 in the amp's FX loop. Not bugs as far as
 is known: some combinations of settings may just not be very useful.
 
 - **Look at the noise floor at the longest decay.** With VR3 (decay) fully up,
-  and level and mix at about noon, it differs a lot between the types: hall is
+  and the mix at about noon, it differs a lot between the types: hall is
   the worst, plate raises it a little over effect off, and spring seems to
   lower it. The bench has the same order, reverb only at the longest decay
   and no input: hall 0.30, plate 0.25, spring 0.20 mV rms, against 0.21 in
   bypass (0f5593c, `STATUS.md`).
 - **Look at the uneven sound with a long decay and a dark tone.** With VR3
-  (decay) high and VR6 (tone) low, the output, particularly of notes high
+  (decay) high and the tone low, the output, particularly of notes high
   on the fretboard, sounds uneven. Which types do it wasn't noted,
   and nothing has been measured.
 
