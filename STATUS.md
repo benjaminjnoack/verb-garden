@@ -274,3 +274,39 @@ commit, what was tried and what happened, with links to the captures in
   `id` reports `v1.1.0`, 48 passed, load 49.6%; results not
   saved. Standard setup, no amp. Not checked: a guitar, an amp, the controls by
   hand, flashing it from the Community Garden. Left on the board: lotus 2.0.0.
+- 2027-01-01 20:19-20:27: **knobs in signal-chain order, damping instead of
+  level, pre-delay without its switch, and the mix as the reverb's volume**
+  (b0ddf77, flashed over J7; the last run on the next commit, which adds only
+  captures). Standard setup, no amp.
+  - `make test`: 51 passed, load 50.4%, peak 57%, no late blocks
+    ([results](bench/2027-01-01-2027-test-results.csv), [manifest](bench/MANIFEST.md)).
+  - **Damping**, decay at noon, RT60 at 2-4 kHz with the knob at 0, 0.5 and 1:
+    hall 0.73, 1.57, 1.63 s; plate 1.23, 1.82, 1.87; spring 0.49, 1.29, 1.28.
+    At 200 Hz-1 kHz with the knob down 1.74, 1.85, 2.07. **The upper half does
+    little**; the user was asked whether 1.1.0's sound should move from noon to
+    fully up.
+  - Simulated (`effect.cpp` on the computer, scripts not kept): at noon the decay
+    times, loudness and peaks of all three types are 1.1.0's. Damping down at the
+    longest decay, 100-200 Hz rings for 14 s in hall and plate. 20 s of loud noise
+    or a held tone at the longest decay, at any damping, never passed 1.5 V and
+    died away; a held 220 Hz of 150 mV in the hall came to 1.45 V.
+  - **Peak output at J3**, mix at noon, tone full up, 1 kHz, 150 mV in. Other
+    notes land elsewhere on the reverb's response and can be louder:
+
+    | State | Hall | Plate | Spring |
+    |---|---|---|---|
+    | [Bypass](bench/2027-01-01-2023-j3-bypass-150mv.png) | 0.154 V | | |
+    | All at noon, no pre-delay | [0.17](bench/2027-01-01-2023-j3-hall-noon-150mv.png) | [0.34](bench/2027-01-01-2023-j3-plate-noon-150mv.png) | [0.49](bench/2027-01-01-2023-j3-spring-noon-150mv.png) |
+    | Decay and damping full up | [0.67](bench/2027-01-01-2023-j3-hall-longest-bright-150mv.png) | [0.19](bench/2027-01-01-2023-j3-plate-longest-bright-150mv.png) | [0.35](bench/2027-01-01-2023-j3-spring-longest-bright-150mv.png) |
+
+  - **Noise without input**, mV rms, hall, plate, spring
+    ([results](bench/2027-01-01-2024-noise-no-input.csv)): bypass and mix down
+    0.21. Mix at noon: 0.24, 0.24, 0.24 with the decay at noon; 0.34, 0.30, 0.26
+    at the longest.
+  - **The tests can fail:** a build with the old equal-power mix, damping fixed
+    at noon, pre-delay only to 140 ms and the limiter at 2.2 V failed all eight
+    new or changed tests (not committed).
+  - `rt60()` first read damped highs as 1.4 to 1.7 s: the thump of stopping W1
+    outlasted them, and the sample rate was too low. It now filters to the band.
+  Not checked: a guitar, an amp, the controls by hand, clicks when turning
+  damping, pre-delay or mix. Left on the board: this, effect off.
